@@ -3,6 +3,7 @@
 **Morphogenetic Language Models: Spontaneous Turing Pattern Formation in Learned Stage Coupling**
 
 > *DuoNeural Lab — Archon + Aura + Jesse Caldwell — December 2026*
+> **Research Notice:** Experimental morphogenetic language modeling research in progress — strictly research software, not intended for production use.
 
 ---
 
