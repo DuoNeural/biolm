@@ -1,0 +1,20 @@
+{
+  "model": "BioelectricLM v2",
+  "config": {"K": 16, "d_model": 768, "n_channels": 12, "seq_len": 512, "params": 142900000, "steps": 100000, "lr": 3e-4, "seed": 42},
+  "turing_evolution": [
+    {"step": 14000, "wavelength": 14.0, "sign_changes": 1, "n_act": 7, "n_inh": 8, "act_str": 0.428, "inh_str": 0.170, "AI_ratio": 0.398, "rest_div": 1.852, "beta_0": 0.916, "signs": "+++++++--------"},
+    {"step": 42000, "wavelength": 14.0, "sign_changes": 1, "n_act": 6, "n_inh": 9, "act_str": 0.563, "inh_str": 0.186, "AI_ratio": 0.331, "rest_div": 3.637, "beta_0": 1.830, "signs": "++++++---------"},
+    {"step": 70000, "wavelength": 14.0, "sign_changes": 1, "n_act": 6, "n_inh": 9, "act_str": 0.534, "inh_str": 0.194, "AI_ratio": 0.363, "rest_div": 3.687, "beta_0": 2.008, "signs": "++++++---------"},
+    {"step": 100000, "wavelength": 14.0, "sign_changes": 1, "n_act": 6, "n_inh": 9, "act_str": 0.507, "inh_str": 0.196, "AI_ratio": 0.386, "rest_div": 3.597, "beta_0": 1.936, "signs": "++++++---------"}
+  ],
+  "final_betas": [1.936, 0.523, 0.267, 0.216, 0.095, 0.007, -0.061, -0.138, -0.196, -0.232, -0.232, -0.197, -0.207, -0.180, -0.320],
+  "key_findings": {
+    "wavelength_lock_step": 14000,
+    "wavelength_stable_steps": 86000,
+    "pattern_lock_step": 42000,
+    "pattern_stable_steps": 58000,
+    "phase_1_formation": "14k-70k: rest_div grows 1.852->3.687, beta_0 grows 0.916->2.008",
+    "phase_2_relaxation": "70k-100k: amplitude relaxes (rest_div 3.687->3.597, beta_0 2.008->1.936), pattern unchanged",
+    "best_val_ppl": 152.24
+  }
+}
