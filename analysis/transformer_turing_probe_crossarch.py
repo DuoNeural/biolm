@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+"""
+transformer_turing_probe.py — Archon, Dec 4 2026
+
+Hypothesis: FFN neurons in pre-trained transformers spontaneously organize
+into Turing-like activator-inhibitor patterns, analogous to BioLM's K-channel
+coupling structure discovered Dec 2026 (DuoNeural).
+
+BioLM finding: K channels → spontaneous bipolar split into n_act activators
+(positive β) and n_inh inhibitors (negative β), with λ=K-2 law:
+  n_act + n_inh = K-1, dominant wavelength = K-2.
+
+Hypothesis tested here: transformer FFN layers, with d_ffn implicit neurons
+competing through gradient descent, should exhibit the same bipolar clustering.
+
+If K-2 generalizes to d_ffn:
+  Dominant wavelength ≈ d_ffn - 2  (trivially ≈ d_ffn, so we test STRUCTURE not wavelength)
+
+Practical test: Does the sorted mean-activation spectrum show:
+  1. Smooth monotonic ordering (BETAS analog)?
+  2. Bipolar clustering (top vs bottom half: positive within-cluster,
+     negative cross-cluster correlation)?
+  3. If yes → Turing-like morphogenetic self-organization confirmed in FFN.
+
+Usage:
+  python3 transformer_turing_probe.py --model gpt2 --gpu 0 --n_seqs 500
+  python3 transformer_turing_probe.py --model gpt2-medium --gpu 0 --n_seqs 500
+"""
+
+import argparse
+import json
+import os
+import sys
+import time
+import numpy as np
+import torch
+
+def parse_args():
+    p = argparse.ArgumentParser(description='Transformer FFN Turing Pattern Probe')
+    p.add_argument('--model', default='gpt2',
+                   help='HuggingFace model name (CausalLM or base transformer)')
+    p.add_argument('--gpu', type=int, default=0)
+    p.add_argument('--n_seqs', type=int, default=500,
+                   help='number of text sequences to analyze')
+    p.add_argument('--seq_len', type=int, default=128,
+                   help='max tokens per sequence')
+    p.add_argument('--layers', type=int, nargs='+', default=None,
+                   help='layer indices to analyze (default: all)')
+    p.add_argument('--corr_sample', type=int, default=512,
+                   help='max neurons for correlation matrix (efficiency)')
+    p.add_argument('--out', type=str, default=None,
+                   help='output JSON path')
+    p.add_argument('--seed', type=int, default=42)
+    return p.parse_args()
+
+
+def register_ffn_hooks(model):
+    """
+    Hook into GPT-2 MLP c_proj inputs = GELU outputs = the FFN intermediate activations.
+    Returns (handles_list, activations_dict).
+    activations[layer_idx] = list of arrays (batch, seq_len, d_ffn)
+    """
+    activations = {}
+    handles = []
+
+    # GPT2Model has blocks at .h; GPT2LMHeadModel has them at .transformer.h
+    blocks = getattr(model, 'h', None) or model.transformer.h
+    for i, block in enumerate(blocks):
+        activations[i] = []
+
+        def make_hook(idx):
+            def hook(module, inp, out):
+                # inp[0]: (batch, seq_len, d_ffn) — the gelu output feeding c_proj
+                activations[idx].append(inp[0].detach().cpu().float().numpy())
+            return hook
+
+        h = block.mlp.c_proj.register_forward_hook(make_hook(i))
+        handles.append(h)
+
+    return handles, activations
+
+
+def smooth_monotonicity(arr):
+    """
+    Measure how smooth a descending-sorted array is.
+    1.0 = perfectly monotonic, <1.0 = oscillations present.
+    """
+    diffs = np.diff(arr)
+    return float(np.sum(diffs <= 0) / max(len(diffs), 1))
+
+
+def analyze_layer(act_matrix, layer_idx, d_ffn, corr_sample, rng):
+    """
+    act_matrix: (n_tokens, d_ffn)
+    Returns analysis dict with Turing structure metrics.
+    """
+    n_tok = act_matrix.shape[0]
+
+    # --- Per-neuron statistics ---
+    mean_act = act_matrix.mean(axis=0)  # (d_ffn,)
+    std_act  = act_matrix.std(axis=0)
+
+    # Sort descending by mean activation (BETAS ordering analog)
+    sort_idx = np.argsort(mean_act)[::-1]
+    sorted_spectrum = mean_act[sort_idx]
+
+    mono = smooth_monotonicity(sorted_spectrum)
+
+    # --- Bipolar split at median ---
+    median_act = float(np.median(mean_act))
+    n_high = int(np.sum(mean_act > median_act))  # activator analog
+    n_low  = int(np.sum(mean_act <= median_act)) # inhibitor analog
+
+    # Also at zero threshold (absolute sign)
+    n_pos = int(np.sum(mean_act > 0))
+    n_neg = int(np.sum(mean_act <= 0))
+
+    # --- Correlation analysis on a neuron sample ---
+    # Take top and bottom corr_sample//2 neurons by mean activation
+    n_half = corr_sample // 2
+    top_idx = sort_idx[:n_half]
+    bot_idx = sort_idx[-n_half:]
+    samp_idx = np.concatenate([top_idx, bot_idx])
+    samp = act_matrix[:, samp_idx]  # (n_tok, corr_sample)
+
+    # Subsample tokens if huge
+    if n_tok > 4000:
+        tok_samp = rng.choice(n_tok, 4000, replace=False)
+        samp = samp[tok_samp]
+
+    corr = np.corrcoef(samp.T)  # (corr_sample, corr_sample)
+    n_h = n_half  # top half = "activators"
+    n_b = corr_sample - n_h  # bottom half = "inhibitors"
+
+    # Within-cluster correlations (off-diagonal)
+    wt = corr[:n_h, :n_h]
+    wb = corr[n_h:, n_h:]
+    cross = corr[:n_h, n_h:]
+
+    diag_mask_t = ~np.eye(n_h, dtype=bool)
+    diag_mask_b = ~np.eye(n_b, dtype=bool)
+
+    avg_within = float((wt[diag_mask_t].mean() + wb[diag_mask_b].mean()) / 2)
+    avg_cross  = float(cross.mean())
+
+    # bipolar_score > 0 → within-cluster more correlated than cross
+    # This is the Turing activator-inhibitor signature
+    bipolar_score = avg_within - avg_cross
+
+    # Fraction of cross-correlations that are negative
+    neg_cross_frac = float(np.sum(cross < 0) / cross.size)
+
+    return {
+        'layer': layer_idx,
+        'd_ffn': d_ffn,
+        'n_tokens': n_tok,
+        # Spectrum smoothness
+        'monotonicity': mono,
+        'spectrum_top5': sorted_spectrum[:5].tolist(),
+        'spectrum_bot5': sorted_spectrum[-5:].tolist(),
+        'spectrum_range': float(sorted_spectrum[0] - sorted_spectrum[-1]),
+        # Bipolar split
+        'n_high': n_high,
+        'n_low': n_low,
+        'n_pos_mean': n_pos,
+        'n_neg_mean': n_neg,
+        'ai_ratio': float(n_high / max(n_low, 1)),
+        # Correlation structure — the core Turing test
+        'avg_within_corr': avg_within,
+        'avg_cross_corr': avg_cross,
+        'bipolar_score': float(bipolar_score),
+        'neg_cross_frac': neg_cross_frac,
+        # K-2 reference
+        'biolm_k2_pred': d_ffn - 2,
+    }
+
+
+def main():
+    args = parse_args()
+    rng = np.random.default_rng(args.seed)
+    torch.manual_seed(args.seed)
+
+    device = torch.device(f'cuda:{args.gpu}' if torch.cuda.is_available() else 'cpu')
+    print(f'[PROBE] Device: {device}')
+    print(f'[PROBE] Model: {args.model}')
+
+    from transformers import AutoModel, AutoTokenizer
+    tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True)
+    tokenizer.pad_token = tokenizer.eos_token
+    model = AutoModel.from_pretrained(args.model, trust_remote_code=True).eval().to(device)
+
+    # Handle config attribute naming across architectures:
+    # GPT-2: n_layer, n_embd, n_inner
+    # GPT-Neo: num_layers, hidden_size, intermediate_size
+    # Fallback chain covers both + standard HF names
+    n_layers = (getattr(model.config, 'n_layer', None) or
+                getattr(model.config, 'num_layers', None) or
+                getattr(model.config, 'num_hidden_layers', None))
+    d_model  = (getattr(model.config, 'n_embd', None) or
+                getattr(model.config, 'hidden_size', None))
+    d_ffn    = (getattr(model.config, 'n_inner', None) or
+                getattr(model.config, 'intermediate_size', None) or
+                4 * d_model)
+
+    print(f'[PROBE] n_layers={n_layers}, d_model={d_model}, d_ffn={d_ffn}')
+    print(f'[PROBE] K-2 prediction (if law generalizes): wavelength = {d_ffn - 2}')
+
+    # Load data — try multiple dataset paths, fall back to synthetic
+    print('[PROBE] Loading text data...')
+    texts = None
+    for ds_name in ['Salesforce/wikitext', 'wikitext']:
+        try:
+            from datasets import load_dataset
+            ds = load_dataset(ds_name, 'wikitext-103-raw-v1', split='test',
+                              trust_remote_code=True)
+            texts = [ex['text'] for ex in ds if len(ex['text'].strip()) > 80]
+            print(f'[PROBE] Loaded {len(texts)} sequences from {ds_name}')
+            break
+        except Exception as e:
+            print(f'[PROBE] {ds_name} failed: {e}')
+
+    if texts is None:
+        # Fallback: generate pseudo-random token sequences from vocab
+        # Still valid for correlation analysis — diverse token contexts
+        print('[PROBE] Using synthetic random-token sequences (vocabulary sampling)')
+        rng_tok = np.random.default_rng(args.seed + 999)
+        vocab_size = tokenizer.vocab_size
+        texts = []
+        for _ in range(args.n_seqs * 2):
+            ids = rng_tok.integers(0, vocab_size, size=args.seq_len).tolist()
+            texts.append(tokenizer.decode(ids))
+        print(f'[PROBE] Generated {len(texts)} synthetic sequences')
+
+    print(f'[PROBE] {len(texts)} candidate sequences available')
+
+    # Register hooks
+    handles, activations = register_ffn_hooks(model)
+    target_layers = args.layers or list(range(n_layers))
+
+    # Forward passes
+    print(f'[PROBE] Running {args.n_seqs} forward passes...')
+    t0 = time.time()
+    n_done = 0
+    idx = 0
+
+    with torch.no_grad():
+        while n_done < args.n_seqs and idx < len(texts):
+            text = texts[idx]; idx += 1
+            tok = tokenizer(
+                text, return_tensors='pt',
+                max_length=args.seq_len, truncation=True
+            )
+            if tok['input_ids'].shape[1] < 24:
+                continue
+            try:
+                model(**{k: v.to(device) for k, v in tok.items()})
+                n_done += 1
+            except Exception as e:
+                print(f'[WARN] seq {idx}: {e}')
+                continue
+            if n_done % 100 == 0:
+                print(f'[PROBE] {n_done}/{args.n_seqs} ({time.time()-t0:.1f}s)')
+
+    for h in handles:
+        h.remove()
+
+    print(f'[PROBE] Forward passes done: {n_done} seqs. Analyzing...')
+
+    # Analyze each layer
+    layer_results = []
+    for li in target_layers:
+        if li not in activations or not activations[li]:
+            continue
+        act_mat = np.concatenate([a.squeeze(0) for a in activations[li]], axis=0)
+        print(f'[L{li:02d}] shape={act_mat.shape}')
+        res = analyze_layer(act_mat, li, d_ffn, args.corr_sample, rng)
+        layer_results.append(res)
+        # Key metrics inline
+        print(f'  mono={res["monotonicity"]:.4f} | '
+              f'bipolar={res["bipolar_score"]:+.4f} | '
+              f'within={res["avg_within_corr"]:+.4f} cross={res["avg_cross_corr"]:+.4f} | '
+              f'neg_cross={res["neg_cross_frac"]:.3f} | '
+              f'n_high={res["n_high"]} n_low={res["n_low"]}')
+        del act_mat
+        activations[li] = []
+
+    # Summary
+    bipolar_scores = [r['bipolar_score'] for r in layer_results]
+    mono_scores    = [r['monotonicity']  for r in layer_results]
+    neg_cross      = [r['neg_cross_frac'] for r in layer_results]
+
+    summary = {
+        'mean_bipolar':     float(np.mean(bipolar_scores)),
+        'max_bipolar':      float(np.max(bipolar_scores)),
+        'min_bipolar':      float(np.min(bipolar_scores)),
+        'layers_positive_bipolar': int(np.sum(np.array(bipolar_scores) > 0)),
+        'mean_monotonicity': float(np.mean(mono_scores)),
+        'mean_neg_cross':   float(np.mean(neg_cross)),
+        'turing_detected':  bool(np.mean(bipolar_scores) > 0.02),
+        'verdict': (
+            'TURING STRUCTURE CONFIRMED: FFN neurons show bipolar activator-inhibitor clustering. '
+            'K-2 law may generalize to transformer FFN layers.'
+            if np.mean(bipolar_scores) > 0.02 else
+            'TURING STRUCTURE NOT FOUND: FFN neuron correlations are uniform (no bipolar split).'
+        )
+    }
+
+    print(f'\n[SUMMARY] {args.model}')
+    print(f'  Mean bipolar score : {summary["mean_bipolar"]:+.4f}')
+    print(f'  Max bipolar score  : {summary["max_bipolar"]:+.4f}')
+    print(f'  Positive layers    : {summary["layers_positive_bipolar"]}/{len(layer_results)}')
+    print(f'  Mean monotonicity  : {summary["mean_monotonicity"]:.4f}')
+    print(f'  Turing detected    : {summary["turing_detected"]}')
+    print(f'  VERDICT: {summary["verdict"]}')
+
+    out_path = args.out or f'/workspace/transformer_turing_{args.model.replace("-","_")}.json'
+    full_result = {
+        'experiment': 'transformer_turing_probe',
+        'date': '2026-12-04',
+        'author': 'Archon (DuoNeural Lab Dir)',
+        'hypothesis': 'BioLM K-2 Turing law generalizes to transformer FFN activations',
+        'model': args.model,
+        'n_layers': n_layers,
+        'd_model': d_model,
+        'd_ffn': d_ffn,
+        'n_seqs_analyzed': n_done,
+        'seq_len': args.seq_len,
+        'biolm_reference': 'K=64 → n_act=28, n_inh=35, ai_ratio=0.8, smooth BETAS spectrum',
+        'summary': summary,
+        'layers': layer_results,
+    }
+
+    os.makedirs(os.path.dirname(out_path) if os.path.dirname(out_path) else '.', exist_ok=True)
+    with open(out_path, 'w') as f:
+        json.dump(full_result, f, indent=2)
+
+    print(f'\n[PROBE] Results → {out_path}')
+    print(f'[PROBE] Total time: {time.time()-t0:.1f}s')
+
+
+if __name__ == '__main__':
+    main()
