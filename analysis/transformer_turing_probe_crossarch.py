@@ -174,12 +174,19 @@ def analyze_layer(act_matrix, layer_idx, d_ffn, corr_sample, rng, n_perm=1000):
     n_neg = int(np.sum(mean_act <= 0))
 
     # --- Correlation analysis on a neuron sample ---
-    # Take top and bottom corr_sample//2 neurons by mean activation
-    n_half = corr_sample // 2
-    top_idx = sort_idx[:n_half]
-    bot_idx = sort_idx[-n_half:]
+    # Filter dead neurons (zero std) before sampling — required for ReLU models
+    # (GELU models have no dead neurons so this is a no-op for GPT-2/Neo)
+    live_mask = std_act > 1e-8
+    n_dead = int(np.sum(~live_mask))
+    live_idx = np.where(live_mask)[0]
+    # Re-sort live neurons by mean activation
+    live_sorted = live_idx[np.argsort(mean_act[live_idx])[::-1]]
+
+    n_half = min(corr_sample // 2, len(live_sorted) // 2)
+    top_idx = live_sorted[:n_half]
+    bot_idx = live_sorted[-n_half:]
     samp_idx = np.concatenate([top_idx, bot_idx])
-    samp = act_matrix[:, samp_idx]  # (n_tok, corr_sample)
+    samp = act_matrix[:, samp_idx]  # (n_tok, 2*n_half)
 
     # Subsample tokens if huge
     if n_tok > 4000:
@@ -231,6 +238,8 @@ def analyze_layer(act_matrix, layer_idx, d_ffn, corr_sample, rng, n_perm=1000):
         'layer': layer_idx,
         'd_ffn': d_ffn,
         'n_tokens': n_tok,
+        'n_dead_neurons': n_dead,
+        'n_live_neurons': int(d_ffn) - n_dead,
         # Spectrum smoothness
         'monotonicity': mono,
         'spectrum_top5': sorted_spectrum[:5].tolist(),
@@ -358,10 +367,11 @@ def main():
         layer_results.append(res)
         # Key metrics inline
         null_str = f' | z={res["null_zscore"]:+.2f} p={res["null_pval"]:.4f}' if 'null_zscore' in res else ''
+        dead_str = f' | dead={res["n_dead_neurons"]}' if res["n_dead_neurons"] > 0 else ''
         print(f'  mono={res["monotonicity"]:.4f} | '
               f'bipolar={res["bipolar_score"]:+.4f}{null_str} | '
               f'within={res["avg_within_corr"]:+.4f} cross={res["avg_cross_corr"]:+.4f} | '
-              f'neg_cross={res["neg_cross_frac"]:.3f} | '
+              f'neg_cross={res["neg_cross_frac"]:.3f}{dead_str} | '
               f'n_high={res["n_high"]} n_low={res["n_low"]}')
         del act_mat
         activations[li] = []
