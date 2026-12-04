@@ -48,6 +48,8 @@ def parse_args():
                    help='layer indices to analyze (default: all)')
     p.add_argument('--corr_sample', type=int, default=512,
                    help='max neurons for correlation matrix (efficiency)')
+    p.add_argument('--n_perm', type=int, default=1000,
+                   help='number of random 50/50 split permutations for null baseline')
     p.add_argument('--out', type=str, default=None,
                    help='output JSON path')
     p.add_argument('--seed', type=int, default=42)
@@ -89,7 +91,28 @@ def smooth_monotonicity(arr):
     return float(np.sum(diffs <= 0) / max(len(diffs), 1))
 
 
-def analyze_layer(act_matrix, layer_idx, d_ffn, corr_sample, rng):
+def compute_bipolar_null(corr, n_h, n_perm, rng):
+    """Compute random-split permutation null distribution for bipolar_score."""
+    n = corr.shape[0]
+    n_b = n - n_h
+    if n_perm <= 0 or n_h <= 1 or n_b <= 1:
+        return None
+    c_off = corr.copy()
+    np.fill_diagonal(c_off, 0.0)
+    masks = np.zeros((n_perm, n), dtype=np.float64)
+    for i in range(n_perm):
+        masks[i, rng.choice(n, size=n_h, replace=False)] = 1.0
+    inv_masks = 1.0 - masks
+    wt_sums = np.einsum('pi,ij,pj->p', masks, c_off, masks)
+    wb_sums = np.einsum('pi,ij,pj->p', inv_masks, c_off, inv_masks)
+    cross_sums = np.einsum('pi,ij,pj->p', masks, c_off, inv_masks)
+    wt_means = wt_sums / (n_h * (n_h - 1))
+    wb_means = wb_sums / (n_b * (n_b - 1))
+    cross_means = cross_sums / (n_h * n_b)
+    return 0.5 * (wt_means + wb_means) - cross_means
+
+
+def analyze_layer(act_matrix, layer_idx, d_ffn, corr_sample, rng, n_perm=1000):
     """
     act_matrix: (n_tokens, d_ffn)
     Returns analysis dict with Turing structure metrics.
@@ -150,6 +173,25 @@ def analyze_layer(act_matrix, layer_idx, d_ffn, corr_sample, rng):
     # Fraction of cross-correlations that are negative
     neg_cross_frac = float(np.sum(cross < 0) / cross.size)
 
+    # 1000-split random permutation null baseline
+    null_scores = compute_bipolar_null(corr, n_h, n_perm, rng)
+    null_stats = {}
+    if null_scores is not None:
+        null_mean = float(null_scores.mean())
+        null_std = float(null_scores.std(ddof=1))
+        null_p975 = float(np.percentile(null_scores, 97.5))
+        null_z = float((bipolar_score - null_mean) / max(null_std, 1e-12))
+        null_pval = float((np.sum(null_scores >= bipolar_score) + 1) / (n_perm + 1))
+        null_stats = {
+            'n_perm': int(n_perm),
+            'null_mean': null_mean,
+            'null_std': null_std,
+            'null_p975': null_p975,
+            'null_zscore': null_z,
+            'null_pval': null_pval,
+            'turing_confirmed': bool(bipolar_score > null_p975 and null_z > 2.0),
+        }
+
     return {
         'layer': layer_idx,
         'd_ffn': d_ffn,
@@ -170,6 +212,7 @@ def analyze_layer(act_matrix, layer_idx, d_ffn, corr_sample, rng):
         'avg_cross_corr': avg_cross,
         'bipolar_score': float(bipolar_score),
         'neg_cross_frac': neg_cross_frac,
+        **null_stats,
         # K-2 reference
         'biolm_k2_pred': d_ffn - 2,
     }
@@ -273,11 +316,12 @@ def main():
             continue
         act_mat = np.concatenate([a.squeeze(0) for a in activations[li]], axis=0)
         print(f'[L{li:02d}] shape={act_mat.shape}')
-        res = analyze_layer(act_mat, li, d_ffn, args.corr_sample, rng)
+        res = analyze_layer(act_mat, li, d_ffn, args.corr_sample, rng, n_perm=args.n_perm)
         layer_results.append(res)
         # Key metrics inline
+        null_str = f' | z={res["null_zscore"]:+.2f} p={res["null_pval"]:.4f}' if 'null_zscore' in res else ''
         print(f'  mono={res["monotonicity"]:.4f} | '
-              f'bipolar={res["bipolar_score"]:+.4f} | '
+              f'bipolar={res["bipolar_score"]:+.4f}{null_str} | '
               f'within={res["avg_within_corr"]:+.4f} cross={res["avg_cross_corr"]:+.4f} | '
               f'neg_cross={res["neg_cross_frac"]:.3f} | '
               f'n_high={res["n_high"]} n_low={res["n_low"]}')

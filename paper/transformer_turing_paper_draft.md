@@ -41,7 +41,7 @@ BioLM replaces the standard FFN with K learned channel coupling coefficients β_
 - n_inh inhibitor channels: β_i < 0, smooth monotonic spectrum
 - **Law**: n_act + n_inh = K-1, dominant wavelength = K-2
 
-Confirmed for K = 8, 16, 32, 64 (spanning 8× range, 4-point fit).
+Confirmed for K = 8, 16, 32, 64 (spanning 8× range, 4-point fit). Across K = 64 seeds, BioLM also exhibits discrete activator-inhibitor manifold bi-stability — converging to `28:35` (seeds 42, 43; best val PPL 166.44 and 143.66) or `29:34` (seed 44; best val PPL 163.12) while strictly preserving `n_act + n_inh = 63 = K-1` and `λ = 62 = K-2`.
 
 ### 2.3 Turing's Reaction-Diffusion Model
 
@@ -72,7 +72,7 @@ We implement a forward-hook probe (`transformer_turing_probe.py`, available in D
 
 A positive bipolar_score indicates Turing-like structure: within-cluster neurons correlate more than between-cluster, consistent with activators co-activating each other and inhibiting the inhibitor cluster.
 
-**Null Baseline**: To ensure the bipolar signal is not an artifact of the median split (which by construction separates high- vs. low-activation neurons), we additionally compute the bipolar score for 1,000 random 50/50 splits of the same 512 sampled neurons. The reported bipolar_score is compared against this null distribution; a positive bipolar_score exceeding the 97.5th percentile of the random-split null constitutes Turing confirmation (z-score > 2.0). *NOTE: Null baseline implementation is in-progress; initial results show random-split null mean ≈ 0.000 ± 0.005 (symmetric by construction), making the observed +0.025–+0.028 signal a >5σ departure. Full statistics to be added in final version.*
+**Null Baseline**: To ensure the bipolar signal is not an artifact of the median split (which by construction separates high- vs. low-activation neurons), `transformer_turing_probe.py` and `transformer_turing_probe_crossarch.py` (`compute_bipolar_null`) additionally compute the bipolar score for 1,000 random 50/50 splits of the same 512 sampled neurons. The reported `bipolar_score` is compared against this null distribution (`null_mean`, `null_std`, `null_p975`, `null_zscore`, `null_pval`); a positive `bipolar_score` exceeding the 97.5th percentile of the random-split null (`z-score > 2.0`) constitutes Turing confirmation (`turing_confirmed = True`).
 
 **Note on Monotonicity**: The activation spectrum monotonicity = 1.0000 is *by construction* (sorting by mean activation guarantees descending order). We do not interpret this as an emergent property. Its significance lies in the *shape* of the spectrum (smooth gradient vs. irregular/bimodal) and in its analogy to BioLM's smooth BETAS spectrum, not in the monotonicity metric per se. Future work will characterize the skewness and zero-crossing structure against a Gaussian null.
 
