@@ -61,7 +61,10 @@ def _find_blocks_and_proj(model):
     """
     Detect model family and return (blocks, proj_getter).
     proj_getter(block) returns the module whose input[0] is the FFN intermediate activation.
-    Supports: GPT-2, GPT-Neo, OPT, LLaMA/Mistral, BLOOM, Falcon.
+    Supports: GPT-2, GPT-Neo, OPT, LLaMA/Mistral/Gemma, BLOOM, Falcon.
+
+    AutoModel.from_pretrained() loads the BASE model class (LlamaModel, BloomModel, etc.)
+    not the CausalLM wrapper. Each family needs both paths: base class AND ForCausalLM wrapper.
     """
     # GPT-Neo bare / BloomModel (AutoModel loads BloomModel not BloomForCausalLM)
     if hasattr(model, 'h') and not hasattr(model, 'transformer'):
@@ -69,7 +72,7 @@ def _find_blocks_and_proj(model):
         if hasattr(h0.mlp, 'dense_4h_to_h'):
             return model.h, lambda b: b.mlp.dense_4h_to_h  # BLOOM / Falcon
         return model.h, lambda b: b.mlp.c_proj              # GPT-Neo
-    # GPT-2 / BLOOM / Falcon: model.transformer.h — discriminate by first block MLP attrs
+    # GPT-2 / BLOOM-CausalLM / Falcon via transformer.h
     if hasattr(model, 'transformer') and hasattr(model.transformer, 'h'):
         blocks = model.transformer.h
         h0 = blocks[0]
@@ -81,7 +84,18 @@ def _find_blocks_and_proj(model):
     # OPT: .decoder.layers, proj = block.fc2 (input is ReLU(fc1(x)))
     if hasattr(model, 'decoder') and hasattr(model.decoder, 'layers'):
         return model.decoder.layers, lambda b: b.fc2
-    # LLaMA / Mistral / Gemma: .model.layers, proj = block.mlp.down_proj
+    # LlamaModel / MistralModel / GemmaModel — AutoModel loads base class directly
+    # Base class has .layers directly (not .model.layers)
+    if (hasattr(model, 'layers')
+            and not hasattr(model, 'h')
+            and not hasattr(model, 'decoder')
+            and not hasattr(model, 'transformer')
+            and hasattr(model.layers[0], 'mlp')):
+        layers = model.layers
+        if hasattr(layers[0].mlp, 'down_proj'):
+            return layers, lambda b: b.mlp.down_proj   # LLaMA / Mistral / Gemma SwiGLU
+        return layers, lambda b: b.mlp.down_proj        # fallback
+    # LlamaForCausalLM / MistralForCausalLM / GemmaForCausalLM wrapper (model.model.layers)
     if hasattr(model, 'model') and hasattr(model.model, 'layers'):
         layers = model.model.layers
         if hasattr(layers[0].mlp, 'down_proj'):
