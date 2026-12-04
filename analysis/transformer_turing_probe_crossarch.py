@@ -57,27 +57,61 @@ def parse_args():
     return p.parse_args()
 
 
+def _find_blocks_and_proj(model):
+    """
+    Detect model family and return (blocks, proj_getter).
+    proj_getter(block) returns the module whose input[0] is the FFN intermediate activation.
+    Supports: GPT-2, GPT-Neo, OPT, LLaMA/Mistral, BLOOM, Falcon.
+    """
+    # GPT-2 / GPT-Neo: .h or .transformer.h, proj = block.mlp.c_proj
+    if hasattr(model, 'h'):
+        return model.h, lambda b: b.mlp.c_proj
+    if hasattr(model, 'transformer') and hasattr(model.transformer, 'h'):
+        return model.transformer.h, lambda b: b.mlp.c_proj
+    # OPT: .decoder.layers, proj = block.fc2 (input is ReLU(fc1(x)))
+    if hasattr(model, 'decoder') and hasattr(model.decoder, 'layers'):
+        return model.decoder.layers, lambda b: b.fc2
+    # LLaMA / Mistral / Gemma: .model.layers, proj = block.mlp.down_proj
+    if hasattr(model, 'model') and hasattr(model.model, 'layers'):
+        layers = model.model.layers
+        # probe first block for attribute name
+        if hasattr(layers[0].mlp, 'down_proj'):
+            return layers, lambda b: b.mlp.down_proj
+        if hasattr(layers[0].mlp, 'c_proj'):
+            return layers, lambda b: b.mlp.c_proj
+        return layers, lambda b: b.mlp.down_proj  # fallback
+    # BLOOM / Falcon: .transformer.h, proj = block.mlp.dense_4h_to_h
+    if hasattr(model, 'transformer') and hasattr(model.transformer, 'h'):
+        h0 = model.transformer.h[0]
+        if hasattr(h0.mlp, 'dense_4h_to_h'):
+            return model.transformer.h, lambda b: b.mlp.dense_4h_to_h
+    raise AttributeError(
+        f"Cannot find FFN blocks in {type(model).__name__}. "
+        "Add support in _find_blocks_and_proj()."
+    )
+
+
 def register_ffn_hooks(model):
     """
-    Hook into GPT-2 MLP c_proj inputs = GELU outputs = the FFN intermediate activations.
+    Hook into FFN intermediate activations (pre-down-projection).
     Returns (handles_list, activations_dict).
     activations[layer_idx] = list of arrays (batch, seq_len, d_ffn)
+    Supports GPT-2, GPT-Neo, OPT, LLaMA, BLOOM.
     """
     activations = {}
     handles = []
 
-    # GPT2Model has blocks at .h; GPT2LMHeadModel has them at .transformer.h
-    blocks = getattr(model, 'h', None) or model.transformer.h
+    blocks, proj_getter = _find_blocks_and_proj(model)
     for i, block in enumerate(blocks):
         activations[i] = []
 
         def make_hook(idx):
             def hook(module, inp, out):
-                # inp[0]: (batch, seq_len, d_ffn) — the gelu output feeding c_proj
+                # inp[0]: (batch, seq_len, d_ffn) — activation feeding the down-projection
                 activations[idx].append(inp[0].detach().cpu().float().numpy())
             return hook
 
-        h = block.mlp.c_proj.register_forward_hook(make_hook(i))
+        h = proj_getter(block).register_forward_hook(make_hook(i))
         handles.append(h)
 
     return handles, activations
