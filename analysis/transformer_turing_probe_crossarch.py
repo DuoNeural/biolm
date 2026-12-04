@@ -202,10 +202,8 @@ def analyze_layer(act_matrix, layer_idx, d_ffn, corr_sample, rng, n_perm=1000):
     # Rebuild balanced top/bottom split from surviving neurons
     n_surv = samp.shape[1]
     n_h = n_surv // 2
-    # top half (high mean) is preserved at the front by prior sort
-    samp_top = samp[:, :n_h]
-    samp_bot = samp[:, n_h:]
-    samp = np.concatenate([samp_top, samp_bot], axis=1)
+    # Truncate to exactly 2*n_h so corr matrix is symmetric and masks align
+    samp = samp[:, :2 * n_h]
     n_b = n_h  # symmetric: n_b = n_h
 
     corr = np.corrcoef(samp.T)  # (2*n_h, 2*n_h)
