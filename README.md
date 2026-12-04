@@ -142,11 +142,12 @@ grep "\[TURING\]\|\[SIGNS\]\|\[BETAS\]" logs/train.log
 | **`v3_K32_s42`** | `32` | `42` | `512` | `162.40` | **`30.0`** | `+++++++++++++------------------` (`13 + 18 = 31`) | **Global attractor** (`λ = K - 2`) |
 | **`v3_K32_s43`** | `32` | `43` | `512` | **`159.53`** | **`30.0`** | `+++++++++++++------------------` (`13 + 18 = 31`) | **Global attractor** (identical fixed point!) |
 | **`v3_K64_s42`** | `64` | `42` | `512` | **`166.44`** *(50k done)* | **`62.0`** *(×6)* | `28 act + 35 inh = 63` (`Phase 2`, `rest_div 2.525→2.474`) | Confirms **4-point `λ = K - 2`** |
+| **`v3_K64_s43`** | `64` | `43` | `512` | **`143.66`** *(`@46k`)* | **`62.0`** *(×6)* | `28 act + 35 inh = 63` (`Phase 2`, `rest_div 2.514→2.455`) | **Global attractor (`28:35`)** via 30k-step ordered relay! |
 
 ### Key Findings
 1. **Exact 4-Point `λ = K - 2` Law:** `K = 8 → 6`, `K = 16 → 14`, `K = 32 → 30`, `K = 64 → 62` — no floor, no ceiling.
-2. **Multi-Attractor vs. Global-Attractor Crossover:** `K = 16` exhibits multiple basins (`s42` locks at primary `λ=14`; `s43` initially forms `λ=14` at `16k–20k` before relaxing into a lower-loss secondary attractor `λ=4.7` at `120.74` PPL). By `K = 32`, both `s42` and `s43` converge to the **exact same** `13 act + 18 inh` global fixed point (`λ=30.0`).
-3. **Symmetry Trend (`n_act / n_inh → 1`):** Activator/inhibitor balance shifts from inhibitor-dominant (`1:6` at `K=8`, `1:1.5` at `K=16`, `1:1.38` at `K=32`) toward near-symmetric `1:1` (`32:31` at `K=64`).
+2. **Global Attractor Convergence (`K=32` & `K=64`):** `K = 16` exhibits multiple basins (`s42` locks at `λ=14`; `s43` relaxes into `λ=4.7` at `120.74` PPL). By `K = 32`, both `s42` and `s43` converge to `13 act + 18 inh` (`λ=30.0`), and at `K = 64`, both `s42` (`14k` fast lock) and `s43` (`33:30 → 32:31 → 31:32 → 30:33 → 29:34 → 28:35` across `40k` steps) converge to the **exact same `28 act + 35 inh` global fixed point**!
+3. **Symmetry Trend (`n_act / n_inh → 1`):** Activator/inhibitor balance shifts from inhibitor-dominant (`1:6` at `K=8`, `1:1.5` at `K=16`, `1:1.38` at `K=32`) toward `28:35` (`0.80`) at `K=64`.
 
 ---
 
