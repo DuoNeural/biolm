@@ -72,10 +72,12 @@ def _find_blocks_and_proj(model):
         if hasattr(h0.mlp, 'dense_4h_to_h'):
             return model.h, lambda b: b.mlp.dense_4h_to_h  # BLOOM / Falcon
         return model.h, lambda b: b.mlp.c_proj              # GPT-Neo
-    # GPT-2 / BLOOM-CausalLM / Falcon via transformer.h
+    # GPT-2 / GPT-J / BLOOM-CausalLM / Falcon via transformer.h
     if hasattr(model, 'transformer') and hasattr(model.transformer, 'h'):
         blocks = model.transformer.h
         h0 = blocks[0]
+        if hasattr(h0.mlp, 'fc_out'):
+            return blocks, lambda b: b.mlp.fc_out        # GPT-J (parallel MLP, fc_in→act→fc_out)
         if hasattr(h0.mlp, 'c_proj'):
             return blocks, lambda b: b.mlp.c_proj        # GPT-2
         if hasattr(h0.mlp, 'dense_4h_to_h'):
