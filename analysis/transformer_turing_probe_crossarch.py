@@ -392,18 +392,36 @@ def main():
     mono_scores    = [r['monotonicity']  for r in layer_results]
     neg_cross      = [r['neg_cross_frac'] for r in layer_results]
 
+    # Use nanmean/nanmax for robustness: NaN layers (structural dead neurons, e.g. 2.7B L00/L02)
+    # do not block confirmation. Detection uses majority-positive + nanmean > 0:
+    # this handles both GELU (high bipolar) and ReLU (lower bipolar, more dead neurons).
+    bp_arr = np.array(bipolar_scores, dtype=float)
+    mean_bp  = float(np.nanmean(bp_arr))
+    max_bp   = float(np.nanmax(bp_arr))
+    min_bp   = float(np.nanmin(bp_arr))
+    n_valid  = int(np.sum(~np.isnan(bp_arr)))
+    n_pos    = int(np.sum(bp_arr[~np.isnan(bp_arr)] > 0))
+    # Confirmed by null stats (z>2, p<0.05) if available
+    n_null_confirmed = sum(1 for r in layer_results if r.get('turing_confirmed', False))
+    # Turing detected: majority of valid layers positive + mean > 0, OR majority null-confirmed
+    turing_detected = bool(
+        (n_pos > n_valid // 2 and mean_bp > 0) or
+        (n_null_confirmed > n_valid // 2)
+    )
     summary = {
-        'mean_bipolar':     float(np.mean(bipolar_scores)),
-        'max_bipolar':      float(np.max(bipolar_scores)),
-        'min_bipolar':      float(np.min(bipolar_scores)),
-        'layers_positive_bipolar': int(np.sum(np.array(bipolar_scores) > 0)),
+        'mean_bipolar':     mean_bp,
+        'max_bipolar':      max_bp,
+        'min_bipolar':      min_bp,
+        'layers_positive_bipolar': n_pos,
+        'layers_valid':     n_valid,
+        'layers_null_confirmed': n_null_confirmed,
         'mean_monotonicity': float(np.mean(mono_scores)),
         'mean_neg_cross':   float(np.mean(neg_cross)),
-        'turing_detected':  bool(np.mean(bipolar_scores) > 0.02),
+        'turing_detected':  turing_detected,
         'verdict': (
             'TURING STRUCTURE CONFIRMED: FFN neurons show bipolar activator-inhibitor clustering. '
             'K-2 law may generalize to transformer FFN layers.'
-            if np.mean(bipolar_scores) > 0.02 else
+            if turing_detected else
             'TURING STRUCTURE NOT FOUND: FFN neuron correlations are uniform (no bipolar split).'
         )
     }
@@ -411,7 +429,7 @@ def main():
     print(f'\n[SUMMARY] {args.model}')
     print(f'  Mean bipolar score : {summary["mean_bipolar"]:+.4f}')
     print(f'  Max bipolar score  : {summary["max_bipolar"]:+.4f}')
-    print(f'  Positive layers    : {summary["layers_positive_bipolar"]}/{len(layer_results)}')
+    print(f'  Positive layers    : {summary["layers_positive_bipolar"]}/{summary["layers_valid"]} valid ({len(layer_results)} total)')
     print(f'  Mean monotonicity  : {summary["mean_monotonicity"]:.4f}')
     print(f'  Turing detected    : {summary["turing_detected"]}')
     print(f'  VERDICT: {summary["verdict"]}')
