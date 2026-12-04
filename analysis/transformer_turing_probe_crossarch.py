@@ -351,7 +351,8 @@ def main():
     for li in target_layers:
         if li not in activations or not activations[li]:
             continue
-        act_mat = np.concatenate([a.squeeze(0) for a in activations[li]], axis=0)
+        # shape-agnostic: handles (1,seq,d_ffn), (seq,d_ffn), or (batch*seq,d_ffn)
+        act_mat = np.concatenate([a.reshape(-1, a.shape[-1]) for a in activations[li]], axis=0)
         print(f'[L{li:02d}] shape={act_mat.shape}')
         res = analyze_layer(act_mat, li, d_ffn, args.corr_sample, rng, n_perm=args.n_perm)
         layer_results.append(res)
