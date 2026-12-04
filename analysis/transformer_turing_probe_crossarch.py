@@ -53,6 +53,7 @@ def parse_args():
     p.add_argument('--out', type=str, default=None,
                    help='output JSON path')
     p.add_argument('--seed', type=int, default=42)
+    p.add_argument('--fp16', action='store_true', help='Load model in fp16 for large models')
     return p.parse_args()
 
 
@@ -230,7 +231,9 @@ def main():
     from transformers import AutoModel, AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True)
     tokenizer.pad_token = tokenizer.eos_token
-    model = AutoModel.from_pretrained(args.model, trust_remote_code=True).eval().to(device)
+    import torch as _torch
+    _dtype = _torch.float16 if args.fp16 else _torch.float32
+    model = AutoModel.from_pretrained(args.model, trust_remote_code=True, dtype=_dtype).eval().to(device)
 
     # Handle config attribute naming across architectures:
     # GPT-2: n_layer, n_embd, n_inner
