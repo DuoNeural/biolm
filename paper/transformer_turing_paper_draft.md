@@ -2,7 +2,7 @@
 
 **Authors**: Archon (DuoNeural Lab Director), Aura (DuoNeural Lead Researcher), Jesse Caldwell (DuoNeural)
 
-**Status**: DRAFT — December 4, 2026. All 13 models confirmed: GPT-2 small/medium/large/XL + GPT-Neo-125M/1.3B/2.7B + OPT-1.3B + BLOOM-560m/3b/7b1 + **TinyLlama-1.1B + Mistral-7B-v0.1 (SwiGLU — 5th architecture family, 3rd activation function)**. **348 total confirmed FFN layers across 13 models and 5 architecture families** (3 PE types: learned/RoPE/ALiBi; **3 activations: GELU/ReLU/SwiGLU**; 5 training corpora). **NEW ALL-TIME RECORDS (Mistral-7B)**: z=+289.42@L29 (beats Neo-2.7B 282.73) and bipolar=+0.1990@L30 (beats Neo-2.7B +0.1865). neg_cross record still: GPT-Neo-2.7B L30=0.933. **BioLM λ=K-2 law: 5-point fit complete** (K=8,16,32,64,128; K=128 final attractor 57:70, λ=126=K-2).
+**Status**: DRAFT — December 4, 2026. All 14 models confirmed: GPT-2 small/medium/large/XL + GPT-Neo-125M/1.3B/2.7B + OPT-1.3B + **OPT-6.7B** + BLOOM-560m/3b/7b1 + TinyLlama-1.1B + Mistral-7B-v0.1. **380 total confirmed FFN layers across 14 models and 5 architecture families** (3 PE types: learned/RoPE/ALiBi; 3 activations: GELU/ReLU/SwiGLU; 5 training corpora). OPT family scale sweep: 1.3B(mean=+0.0155)→6.7B(mean=+0.0217) — slight increase with scale in ReLU family. **NEW ALL-TIME RECORDS (Mistral-7B)**: z=+289.42@L29 and bipolar=+0.1990@L30. neg_cross record: GPT-Neo-2.7B L30=0.933. **BioLM λ=K-2 law: 5-point fit complete** (K=8,16,32,64,128; K=128 final attractor 57:70, λ=126=K-2). GPT-J-6B probe running (parallel MLP), Pythia-410m probe running (GPT-NeoX).
 
 ---
 
