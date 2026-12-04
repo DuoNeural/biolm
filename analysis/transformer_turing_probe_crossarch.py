@@ -174,12 +174,11 @@ def analyze_layer(act_matrix, layer_idx, d_ffn, corr_sample, rng, n_perm=1000):
     n_neg = int(np.sum(mean_act <= 0))
 
     # --- Correlation analysis on a neuron sample ---
-    # Filter dead neurons (zero std) before sampling — required for ReLU models
-    # (GELU models have no dead neurons so this is a no-op for GPT-2/Neo)
+    # Pass 1: global dead-neuron filter (zero std across full dataset)
+    # Catches fully dead ReLU neurons. GELU models have none — no-op.
     live_mask = std_act > 1e-8
     n_dead = int(np.sum(~live_mask))
     live_idx = np.where(live_mask)[0]
-    # Re-sort live neurons by mean activation
     live_sorted = live_idx[np.argsort(mean_act[live_idx])[::-1]]
 
     n_half = min(corr_sample // 2, len(live_sorted) // 2)
@@ -188,14 +187,28 @@ def analyze_layer(act_matrix, layer_idx, d_ffn, corr_sample, rng, n_perm=1000):
     samp_idx = np.concatenate([top_idx, bot_idx])
     samp = act_matrix[:, samp_idx]  # (n_tok, 2*n_half)
 
-    # Subsample tokens if huge
+    # Token subsample
     if n_tok > 4000:
         tok_samp = rng.choice(n_tok, 4000, replace=False)
         samp = samp[tok_samp]
 
-    corr = np.corrcoef(samp.T)  # (corr_sample, corr_sample)
-    n_h = n_half  # top half = "activators"
-    n_b = corr_sample - n_h  # bottom half = "inhibitors"
+    # Pass 2: post-subsample dead-neuron filter.
+    # Sparse ReLU neurons (fire <1% of tokens) can have std≈0 in a 4k-token sample.
+    # Removes them and reports updated n_dead; transparent for GELU models.
+    samp_std = samp.std(axis=0)
+    subsamp_alive = samp_std > 1e-8
+    n_dead += int(np.sum(~subsamp_alive))
+    samp = samp[:, subsamp_alive]
+    # Rebuild balanced top/bottom split from surviving neurons
+    n_surv = samp.shape[1]
+    n_h = n_surv // 2
+    # top half (high mean) is preserved at the front by prior sort
+    samp_top = samp[:, :n_h]
+    samp_bot = samp[:, n_h:]
+    samp = np.concatenate([samp_top, samp_bot], axis=1)
+    n_b = n_h  # symmetric: n_b = n_h
+
+    corr = np.corrcoef(samp.T)  # (2*n_h, 2*n_h)
 
     # Within-cluster correlations (off-diagonal)
     wt = corr[:n_h, :n_h]
