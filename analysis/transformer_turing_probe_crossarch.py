@@ -363,6 +363,10 @@ def main():
     n_done = 0
     idx = 0
 
+    # Some custom models (e.g. Falcon-RW) reject attention_mask via get_head_mask.
+    # On first failure, switch to input_ids-only mode for the remainder.
+    _ids_only = False
+
     with torch.no_grad():
         while n_done < args.n_seqs and idx < len(texts):
             text = texts[idx]; idx += 1
@@ -373,10 +377,22 @@ def main():
             if tok['input_ids'].shape[1] < 24:
                 continue
             try:
-                model(**{k: v.to(device) for k, v in tok.items()})
+                if _ids_only:
+                    model(input_ids=tok['input_ids'].to(device))
+                else:
+                    model(**{k: v.to(device) for k, v in tok.items()})
                 n_done += 1
             except Exception as e:
-                print(f'[WARN] seq {idx}: {e}')
+                if not _ids_only and 'get_head_mask' in str(e):
+                    print(f'[PROBE] get_head_mask error — switching to input_ids-only mode')
+                    _ids_only = True
+                    try:
+                        model(input_ids=tok['input_ids'].to(device))
+                        n_done += 1
+                    except Exception as e2:
+                        print(f'[WARN] seq {idx}: {e2}')
+                else:
+                    print(f'[WARN] seq {idx}: {e}')
                 continue
             if n_done % 100 == 0:
                 print(f'[PROBE] {n_done}/{args.n_seqs} ({time.time()-t0:.1f}s)')
