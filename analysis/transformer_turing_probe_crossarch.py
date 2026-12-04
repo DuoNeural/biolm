@@ -95,8 +95,10 @@ def _find_blocks_and_proj(model):
             and hasattr(model.layers[0], 'mlp')):
         layers = model.layers
         if hasattr(layers[0].mlp, 'down_proj'):
-            return layers, lambda b: b.mlp.down_proj   # LLaMA / Mistral / Gemma SwiGLU
-        return layers, lambda b: b.mlp.down_proj        # fallback
+            return layers, lambda b: b.mlp.down_proj      # LLaMA / Mistral / Gemma SwiGLU
+        if hasattr(layers[0].mlp, 'dense_4h_to_h'):
+            return layers, lambda b: b.mlp.dense_4h_to_h  # Pythia / GPT-NeoX
+        return layers, lambda b: b.mlp.down_proj           # fallback
     # LlamaForCausalLM / MistralForCausalLM / GemmaForCausalLM wrapper (model.model.layers)
     if hasattr(model, 'model') and hasattr(model.model, 'layers'):
         layers = model.model.layers
