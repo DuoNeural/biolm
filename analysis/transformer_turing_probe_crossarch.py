@@ -311,7 +311,7 @@ def main():
     tokenizer.pad_token = tokenizer.eos_token
     import torch as _torch
     _dtype = _torch.float16 if args.fp16 else _torch.float32
-    model = AutoModel.from_pretrained(args.model, trust_remote_code=True, dtype=_dtype).eval().to(device)
+    model = AutoModel.from_pretrained(args.model, trust_remote_code=True, torch_dtype=_dtype).eval().to(device)
 
     # Handle config attribute naming across architectures:
     # GPT-2: n_layer, n_embd, n_inner
