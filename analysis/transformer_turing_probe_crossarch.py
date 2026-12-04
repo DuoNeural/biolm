@@ -63,28 +63,29 @@ def _find_blocks_and_proj(model):
     proj_getter(block) returns the module whose input[0] is the FFN intermediate activation.
     Supports: GPT-2, GPT-Neo, OPT, LLaMA/Mistral, BLOOM, Falcon.
     """
-    # GPT-2 / GPT-Neo: .h or .transformer.h, proj = block.mlp.c_proj
-    if hasattr(model, 'h'):
+    # GPT-Neo bare: model.h directly
+    if hasattr(model, 'h') and not hasattr(model, 'transformer'):
         return model.h, lambda b: b.mlp.c_proj
+    # GPT-2 / BLOOM / Falcon: model.transformer.h — discriminate by first block MLP attrs
     if hasattr(model, 'transformer') and hasattr(model.transformer, 'h'):
-        return model.transformer.h, lambda b: b.mlp.c_proj
+        blocks = model.transformer.h
+        h0 = blocks[0]
+        if hasattr(h0.mlp, 'c_proj'):
+            return blocks, lambda b: b.mlp.c_proj        # GPT-2
+        if hasattr(h0.mlp, 'dense_4h_to_h'):
+            return blocks, lambda b: b.mlp.dense_4h_to_h  # BLOOM / Falcon
+        return blocks, lambda b: b.mlp.c_proj             # fallback GPT-2 style
     # OPT: .decoder.layers, proj = block.fc2 (input is ReLU(fc1(x)))
     if hasattr(model, 'decoder') and hasattr(model.decoder, 'layers'):
         return model.decoder.layers, lambda b: b.fc2
     # LLaMA / Mistral / Gemma: .model.layers, proj = block.mlp.down_proj
     if hasattr(model, 'model') and hasattr(model.model, 'layers'):
         layers = model.model.layers
-        # probe first block for attribute name
         if hasattr(layers[0].mlp, 'down_proj'):
             return layers, lambda b: b.mlp.down_proj
         if hasattr(layers[0].mlp, 'c_proj'):
             return layers, lambda b: b.mlp.c_proj
-        return layers, lambda b: b.mlp.down_proj  # fallback
-    # BLOOM / Falcon: .transformer.h, proj = block.mlp.dense_4h_to_h
-    if hasattr(model, 'transformer') and hasattr(model.transformer, 'h'):
-        h0 = model.transformer.h[0]
-        if hasattr(h0.mlp, 'dense_4h_to_h'):
-            return model.transformer.h, lambda b: b.mlp.dense_4h_to_h
+        return layers, lambda b: b.mlp.down_proj           # fallback
     raise AttributeError(
         f"Cannot find FFN blocks in {type(model).__name__}. "
         "Add support in _find_blocks_and_proj()."
