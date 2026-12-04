@@ -131,7 +131,15 @@ The earlier "Terminal Convergence at 0.671" observation for small and medium ref
 **GPT-Neo-125M (confirmed, different architecture family)**: GPT-Neo uses rotary positional encoding (RoPE) rather than GPT-2's learned positional embeddings, and was trained on the Pile (not WebText). Despite these differences, 12/12 FFN layers confirm Turing structure with mean bipolar=+0.0407 — *higher* than GPT-2 small's +0.0283. The final layer (L11) achieves neg_cross=0.715, and the maximum neg_cross=0.774 at L10 is the highest value observed across all tested models. This cross-architecture confirmation demonstrates that Turing self-organization is **not an artifact of GPT-2's specific design**; it emerges from gradient descent on next-token prediction regardless of positional encoding scheme or training corpus.
 **GPT-Neo-1.3B (1.3B parameters, 24 layers, confirmed)**: Extending the cross-architecture test to a larger GPT-Neo model (d_model=2,048, d_ffn=8,192) confirms: 24/24 layers, mean bipolar=+0.0399, max neg_cross=**0.833@L22** (the highest value observed across all tested models). The permutation null z-scores are exceptional: every layer exceeds z=120, with maximum z=212.94@L22 (p=0.001, 1,000 permutations). This statistical power leaves no ambiguity — the Turing structure is real, not sampling noise. The depth profile shows a clear surge in final layers (L19-L23), consistent with the Turing Pulse Scaling Law predicting n_pulses=24/12=2 pulses; the final layer (L23) settles at 0.779.
 
-**Cross-architecture consistency**: Both GPT-Neo models (125M and 1.3B, different scales) show mean bipolar scores approximately 40-60% higher than their GPT-2 counterparts at the same parameter count. The source of this difference is unknown — candidate explanations include RoPE's rotational invariance creating a different gradient competition landscape, or the Pile's greater token diversity producing sharper activator-inhibitor specialization.
+**Cross-architecture consistency**: Both GPT-Neo models (125M and 1.3B, different scales) show mean bipolar scores approximately 40-60% higher than their GPT-2 counterparts at the same parameter count. Three candidate mechanisms are proposed for discussion:
+
+1. **RoPE phase-coupling hypothesis**: Rotary positional encoding removes absolute-position variance from early FFN inputs, letting neurons specialize purely by semantic/syntactic role rather than consuming representational capacity on positional offsets. This may sharpen the activator-inhibitor boundary.
+
+2. **Domain entropy hypothesis**: The Pile's higher cross-domain entropy forces stronger lateral inhibition to prevent cross-domain superposition interference, increasing the contrast between activator and inhibitor clusters.
+
+3. **Local-global attention hypothesis**: GPT-Neo's alternating local/global attention concentrates long-range mixing into half the attention layers, increasing the local reaction-diffusion burden on FFN blocks and thereby strengthening the Turing signal.
+
+Discriminating between these hypotheses requires controlled ablations (e.g., training GPT-2 on the Pile with RoPE embeddings). We leave this for future work.
 
 ### 4.4 Comparison with BioLM
 
