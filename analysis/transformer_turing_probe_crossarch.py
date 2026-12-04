@@ -66,11 +66,13 @@ def _find_blocks_and_proj(model):
     AutoModel.from_pretrained() loads the BASE model class (LlamaModel, BloomModel, etc.)
     not the CausalLM wrapper. Each family needs both paths: base class AND ForCausalLM wrapper.
     """
-    # GPT-Neo bare / BloomModel (AutoModel loads BloomModel not BloomForCausalLM)
+    # GPT-Neo bare / BloomModel / GPT-J (AutoModel loads base class with direct .h)
     if hasattr(model, 'h') and not hasattr(model, 'transformer'):
         h0 = model.h[0]
         if hasattr(h0.mlp, 'dense_4h_to_h'):
             return model.h, lambda b: b.mlp.dense_4h_to_h  # BLOOM / Falcon
+        if hasattr(h0.mlp, 'fc_out'):
+            return model.h, lambda b: b.mlp.fc_out          # GPT-J (fc_in→act→fc_out)
         return model.h, lambda b: b.mlp.c_proj              # GPT-Neo
     # GPT-2 / GPT-J / BLOOM-CausalLM / Falcon via transformer.h
     if hasattr(model, 'transformer') and hasattr(model.transformer, 'h'):
