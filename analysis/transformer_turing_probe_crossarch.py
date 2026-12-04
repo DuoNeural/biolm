@@ -63,9 +63,12 @@ def _find_blocks_and_proj(model):
     proj_getter(block) returns the module whose input[0] is the FFN intermediate activation.
     Supports: GPT-2, GPT-Neo, OPT, LLaMA/Mistral, BLOOM, Falcon.
     """
-    # GPT-Neo bare: model.h directly
+    # GPT-Neo bare / BloomModel (AutoModel loads BloomModel not BloomForCausalLM)
     if hasattr(model, 'h') and not hasattr(model, 'transformer'):
-        return model.h, lambda b: b.mlp.c_proj
+        h0 = model.h[0]
+        if hasattr(h0.mlp, 'dense_4h_to_h'):
+            return model.h, lambda b: b.mlp.dense_4h_to_h  # BLOOM / Falcon
+        return model.h, lambda b: b.mlp.c_proj              # GPT-Neo
     # GPT-2 / BLOOM / Falcon: model.transformer.h — discriminate by first block MLP attrs
     if hasattr(model, 'transformer') and hasattr(model.transformer, 'h'):
         blocks = model.transformer.h
