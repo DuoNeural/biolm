@@ -313,6 +313,11 @@ def main():
     _dtype = _torch.float16 if args.fp16 else _torch.float32
     model = AutoModel.from_pretrained(args.model, trust_remote_code=True, torch_dtype=_dtype).eval().to(device)
 
+    # Falcon (trust_remote_code, old HF) lacks get_head_mask from PreTrainedModel.
+    # Patch it in so the internal forward call doesn't throw AttributeError.
+    if not hasattr(model, 'get_head_mask'):
+        model.get_head_mask = lambda head_mask, num_layers, **kw: [None] * num_layers
+
     # Handle config attribute naming across architectures:
     # GPT-2: n_layer, n_embd, n_inner
     # GPT-Neo: num_layers, hidden_size, intermediate_size
