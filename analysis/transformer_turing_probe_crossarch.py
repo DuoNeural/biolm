@@ -61,7 +61,7 @@ def _find_blocks_and_proj(model):
     """
     Detect model family and return (blocks, proj_getter).
     proj_getter(block) returns the module whose input[0] is the FFN intermediate activation.
-    Supports: GPT-2, GPT-Neo, OPT, LLaMA/Mistral/Gemma, BLOOM, Falcon.
+    Supports: GPT-2, GPT-Neo, OPT, LLaMA/Mistral/Gemma, BLOOM, Falcon, RWKV.
 
     AutoModel.from_pretrained() loads the BASE model class (LlamaModel, BloomModel, etc.)
     not the CausalLM wrapper. Each family needs both paths: base class AND ForCausalLM wrapper.
@@ -109,6 +109,13 @@ def _find_blocks_and_proj(model):
         if hasattr(layers[0].mlp, 'c_proj'):
             return layers, lambda b: b.mlp.c_proj
         return layers, lambda b: b.mlp.down_proj           # fallback
+    # RWKV (HF-native): .blocks[i].feed_forward.value is the channel-mixing down proj
+    # Channel mixing: receptance-gated relu(key(x))^2 → value(x) — analogous to FFN
+    if hasattr(model, 'blocks') and hasattr(model.blocks[0], 'feed_forward'):
+        return model.blocks, lambda b: b.feed_forward.value
+    # RWKV custom (BlinkDL trust_remote_code): .blocks[i].ffn.value
+    if hasattr(model, 'blocks') and hasattr(model.blocks[0], 'ffn') and hasattr(model.blocks[0].ffn, 'value'):
+        return model.blocks, lambda b: b.ffn.value
     raise AttributeError(
         f"Cannot find FFN blocks in {type(model).__name__}. "
         "Add support in _find_blocks_and_proj()."
