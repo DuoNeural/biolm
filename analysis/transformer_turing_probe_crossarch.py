@@ -92,6 +92,14 @@ def _find_blocks_and_proj(model):
     # OPT: .decoder.layers, proj = block.fc2 (input is ReLU(fc1(x)))
     if hasattr(model, 'decoder') and hasattr(model.decoder, 'layers'):
         return model.decoder.layers, lambda b: b.fc2
+    # RecurrentGemma (Griffin): AutoModel returns RecurrentGemmaModel directly
+    # Uses .layers[i].mlp_block.down_proj (NOT .mlp)
+    if (hasattr(model, 'layers')
+            and not hasattr(model, 'h')
+            and not hasattr(model, 'decoder')
+            and not hasattr(model, 'transformer')
+            and hasattr(model.layers[0], 'mlp_block')):
+        return model.layers, lambda b: b.mlp_block.down_proj
     # LlamaModel / MistralModel / GemmaModel — AutoModel loads base class directly
     # Base class has .layers directly (not .model.layers)
     if (hasattr(model, 'layers')
@@ -110,13 +118,16 @@ def _find_blocks_and_proj(model):
     # LlamaForCausalLM / MistralForCausalLM / GemmaForCausalLM / PhiForCausalLM wrapper
     if hasattr(model, 'model') and hasattr(model.model, 'layers'):
         layers = model.model.layers
-        if hasattr(layers[0].mlp, 'down_proj'):
+        if hasattr(layers[0], 'mlp_block') and hasattr(layers[0].mlp_block, 'down_proj'):
+            return layers, lambda b: b.mlp_block.down_proj  # RecurrentGemma ForCausalLM
+        if hasattr(layers[0], 'mlp') and hasattr(layers[0].mlp, 'down_proj'):
             return layers, lambda b: b.mlp.down_proj
-        if hasattr(layers[0].mlp, 'fc2'):
+        if hasattr(layers[0], 'mlp') and hasattr(layers[0].mlp, 'fc2'):
             return layers, lambda b: b.mlp.fc2            # Phi-2 wrapper path
-        if hasattr(layers[0].mlp, 'c_proj'):
+        if hasattr(layers[0], 'mlp') and hasattr(layers[0].mlp, 'c_proj'):
             return layers, lambda b: b.mlp.c_proj
-        return layers, lambda b: b.mlp.down_proj           # fallback
+        if hasattr(layers[0], 'mlp'):
+            return layers, lambda b: b.mlp.down_proj       # fallback
     # RWKV (HF-native): .blocks[i].feed_forward.value is the channel-mixing down proj
     # Channel mixing: receptance-gated relu(key(x))^2 → value(x) — analogous to FFN
     if hasattr(model, 'blocks') and hasattr(model.blocks[0], 'feed_forward'):
