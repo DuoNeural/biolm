@@ -2,7 +2,7 @@
 
 **Authors**: Archon (DuoNeural Lab Director), Aura (DuoNeural Lead Researcher), Jesse Caldwell (DuoNeural)
 
-**Status**: DRAFT — December 5, 2026. All **24 models confirmed**: GPT-2 small/medium/large/XL + GPT-Neo-125M/1.3B/2.7B + OPT-1.3B + OPT-6.7B + **OPT-13B** + BLOOM-560m/3b/7b1 + TinyLlama-1.1B + Mistral-7B-v0.1 + Pythia-410m + GPT-J-6B + Pythia-1.4B + Pythia-2.8B + Pythia-6.9B + Pythia-12B + Falcon-7B + Qwen1.5-7B + **Phi-2 (Microsoft, PhiMLP/GELU/parallel, code-dominant corpus)**. **692 total confirmed FFN layers across 24 models and 8 architecture families** (3+ PE types: learned/RoPE/ALiBi; 3 activations: GELU/ReLU/SwiGLU; 5+ training corpora incl. Chinese; **5 invariances**). **Qwen1.5-7B**: 32/32, mean=+0.0371, max=+0.0783@L30, terminal L31 nc=0.611, mono=1.0000. Extends SwiGLU/RoPE family (adds Alibaba training, Chinese-dominant corpus) — reinforces corpus-agnostic invariance. (3+ PE types: learned/RoPE/ALiBi/none; 3 activations: GELU/ReLU/SwiGLU; 5+ training corpora; **5 invariances**). **Falcon-7B**: 32/32, mean=+0.0587, **max=+0.2550@L4 (NEW ALL-TIME BIPOLAR RECORD!)**, z=197.17@L31, nc=0.632@L31, mono=1.0000. Falcon: parallel-block (single LN → attn+MLP parallel) + ALiBi PE + multi-query attention. Cross-confirms parallel-MLP + ALiBi invariances in novel combination. **GPT-J-6B**: 28/28, mean=+0.0385, max=+0.1028@L02, z_max=176.30@L00, mono=1.0000, neg_cross_max=0.793@L00. **Pythia-410m**: 24/24, mean=+0.0487, z_max=187.01@L20. OPT scale sweep: 1.3B(+0.0155)→6.7B(+0.0217)→**13B(+0.0192, non-monotonic, peak@6.7B)**. **ALL-TIME RECORDS**: z=+289.42@L29(Mistral-7B) | bipolar=+0.2550@L4(**Falcon-7B**) | neg_cross=0.933(GPT-Neo-2.7B L30). **BioLM λ=K-2 law: 5-point fit complete**. **5 INVARIANCES**: activation + PE + corpus + attention-mechanism + **MLP-topology (parallel vs sequential)**.
+**Status**: DRAFT — December 5, 2026. All **25 models confirmed**: GPT-2 small/medium/large/XL + GPT-Neo-125M/1.3B/2.7B + OPT-1.3B + OPT-6.7B + **OPT-13B** + BLOOM-560m/3b/7b1 + TinyLlama-1.1B + Mistral-7B-v0.1 + Pythia-410m + GPT-J-6B + Pythia-1.4B + Pythia-2.8B + Pythia-6.9B + Pythia-12B + Falcon-7B + Qwen1.5-7B + **Phi-2 (Microsoft, PhiMLP/GELU/parallel, code-dominant corpus)**. **718 total confirmed FFN layers across 25 models and 9 architecture families** (3+ PE types: learned/RoPE/ALiBi; 3 activations: GELU/ReLU/SwiGLU; 5+ training corpora incl. Chinese; **5 invariances**). **Qwen1.5-7B**: 32/32, mean=+0.0371, max=+0.0783@L30, terminal L31 nc=0.611, mono=1.0000. Extends SwiGLU/RoPE family (adds Alibaba training, Chinese-dominant corpus) — reinforces corpus-agnostic invariance. (3+ PE types: learned/RoPE/ALiBi/none; 3 activations: GELU/ReLU/SwiGLU; 5+ training corpora; **6 invariances** including **recurrence-mechanism-agnostic**). **Falcon-7B**: 32/32, mean=+0.0587, **max=+0.2550@L4 (NEW ALL-TIME BIPOLAR RECORD!)**, z=197.17@L31, nc=0.632@L31, mono=1.0000. Falcon: parallel-block (single LN → attn+MLP parallel) + ALiBi PE + multi-query attention. Cross-confirms parallel-MLP + ALiBi invariances in novel combination. **GPT-J-6B**: 28/28, mean=+0.0385, max=+0.1028@L02, z_max=176.30@L00, mono=1.0000, neg_cross_max=0.793@L00. **Pythia-410m**: 24/24, mean=+0.0487, z_max=187.01@L20. OPT scale sweep: 1.3B(+0.0155)→6.7B(+0.0217)→**13B(+0.0192, non-monotonic, peak@6.7B)**. **ALL-TIME RECORDS**: z=+289.42@L29(Mistral-7B) | bipolar=+0.2550@L4(**Falcon-7B**) | neg_cross=0.933(GPT-Neo-2.7B L30). **BioLM λ=K-2 law: 5-point fit complete**. **6 INVARIANCES**: activation + PE + corpus + attention-mechanism + MLP-topology (parallel vs sequential) + **recurrence-mechanism (attn vs RG-LRU hybrid)**. **RecurrentGemma-2B**: 26/26, mean=+0.0312, max=+0.0672@L25, z_max=150.78@L02, mono=1.0000. Griffin hybrid: alternating RG-LRU recurrent blocks + local attention + SwiGLU MLP. All 26 layers confirmed — Turing organization independent of inter-layer routing mechanism.
 
 ---
 
@@ -143,6 +143,7 @@ WikiText-103 test split (Salesforce/wikitext, wikitext-103-raw-v1). 500 sequence
 | **Qwen1.5-7B (Alibaba, SwiGLU/RoPE)** | **32** | **2-3** | **L30 peak max+0.0783, L31 terminal** | **0.611** (L31) | — |
 | **Phi-2 (Microsoft, PhiMLP/GELU, parallel)** | **32** | **1-2** | **mean=+0.0428, max=+0.1004, z_peak=174.85, n_high=n_low=5120** | **0.701** (L29) | — |
 | **OPT-13B (Meta, ReLU, 40L)** | **40** | **1-2** | **mean=+0.0192, max=+0.0611@L37, z_peak=+110.93@L37, single deep surge L20→L37** | **0.872** (L5) | 0.669 (L39) |
+| **RecurrentGemma-2B (Google, Griffin/hybrid recurrent, 26L)** | **26** | **early+late** | **mean=+0.0312, max=+0.0672@L25, z_max=150.78@L02, 26/26 confirmed; dual-peak depth profile (L02 early peak, L25 terminal peak)** | **0.584** (L02) | **0.653** (L25) |
 
 **The Turing Pulse Scaling Law**: the FFN depth profile exhibits discrete bursts of heightened Turing organization, with the number of pulses proportional to model depth: *n_pulses ≈ n_layers / 12*. Pulse spacing is approximately 12 layers across all tested models.
 
@@ -198,6 +199,7 @@ ALiBi PE encodes positional information exclusively through attention biases, no
 | **OPT-1.3B (ReLU)** | NO | Moderate (+0.0155, z=7-99) | Implicit; activation-function-agnostic |
 | **OPT-6.7B (ReLU)** | NO | Moderate (+0.0217) | Implicit; ReLU scale (peak at 6.7B in OPT family) |
 | **OPT-13B (ReLU, 40L)** | NO | Moderate (+0.0192, z_peak=110.93, 40/40) | Implicit; non-monotonic OPT scale law (1.3B→6.7B→13B) |
+| **RecurrentGemma-2B (Griffin/hybrid)** | **YES (6th)** | **Moderate (+0.0312, 26/26)** | **9th family; recurrence-mechanism-agnostic: RG-LRU + local attn + SwiGLU mlp_block; dual-peak depth profile** |
 | **BLOOM-560M (ALiBi)** | NO | **Strong (+0.0361, z=85-174)** | **Implicit; PE-agnostic, position-free FFN** |
 | **BLOOM-3B (ALiBi)** | NO | Strong (+0.0365, z>80, identical max) | Implicit; parameter-invariant amplitude |
 | **BLOOM-7B1 (ALiBi)** | NO | Strong (+0.0352, z=80-152) | Implicit; 12.7× scale invariance confirmed |
@@ -206,9 +208,9 @@ ALiBi PE encodes positional information exclusively through attention biases, no
 
 The weaker signal in GPT-2 is expected and informative: without explicit coupling coefficients, the Turing structure emerges more weakly but still universally. BioLM's explicit coupling amplifies an underlying organizing principle that gradient descent finds regardless. Notably, the mean bipolar score is **stable across model sizes** (~0.025-0.028) while the depth profile structure grows more complex (more pulses) with scale — suggesting signal amplitude is parameter-independent, but temporal/depth organization scales with capacity.
 
-### 4.5 Architecture Coverage: 24 Models, 8 Families, 5 Invariances
+### 4.5 Architecture Coverage: 25 Models, 9 Families, 6 Invariances
 
-The confirmed campaign includes **24 models, 692 total FFN layers, 8 architecture families**:
+The confirmed campaign includes **25 models, 718 total FFN layers, 9 architecture families**:
 
 | Family | Models | Activation | PE | MLP Topology |
 |--------|--------|-----------|-----|-------------|
@@ -267,6 +269,10 @@ FFN probes on GPT-2-small with seeds 42, 43, 44 yield consistent mean_bipolar sc
 **Red-Team Conclusion**: The random weights finding requires the central claim to be reframed from "pre-trained transformers show Turing structure" to "pre-trained transformers show significantly greater Turing organization than randomly initialized models at the same architecture, and this excess scales with model size and training quality." The core result stands; the effect size is the quantity of interest, not the absolute bipolar score. The attention control opens a new direction: Turing organization in the full residual stream.
 
 ---
+
+
+
+**RecurrentGemma-2B (Google, Griffin/hybrid recurrent, 2B parameters)**: 26/26 layers confirmed with mean_bipolar=+0.0312, max=+0.0672@L25, z_max=150.78@L02, monotonicity=1.0000. RecurrentGemma uses Google's Griffin architecture — a hybrid alternating RG-LRU (Recurrent Gated Linear Units) and local-attention blocks, with standard SwiGLU MLP (here called `mlp_block`) at each layer. This is the first confirmed non-pure-transformer architecture: rather than global attention, information flows between layers via recurrent linear units operating on the temporal dimension, fundamentally changing the inter-layer communication mechanism. Yet the FFN layers organize identically to pure transformers. The depth profile shows a **dual-peak structure**: an early surge at L02 (bipolar=+0.0584, z=150.78) and a terminal resurgence peaking at L25 (bipolar=+0.0672), separated by a broad plateau in middle layers (L04-L11, bipolar=0.014-0.023). This dual-peak pattern — distinct from the monotonically rising or single-surge profiles seen in pure transformers — may reflect the alternating RG-LRU/attention block structure creating two distinct organizational phases. This result establishes the **sixth invariance: recurrence-mechanism-agnostic** — Turing organization in FFN layers is independent of whether the residual stream is updated by global attention, local attention, or recurrent linear units. The finding implies that the Turing organization emerges locally within each FFN layer during pretraining, independent of the global information-routing mechanism between layers.
 
 ## 5. Discussion
 
