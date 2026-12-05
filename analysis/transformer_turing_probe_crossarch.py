@@ -65,7 +65,7 @@ def _find_blocks_and_proj(model):
     """
     Detect model family and return (blocks, proj_getter).
     proj_getter(block) returns the module whose input[0] is the FFN intermediate activation.
-    Supports: GPT-2, GPT-Neo, OPT, LLaMA/Mistral/Gemma, BLOOM, Falcon, RWKV.
+    Supports: GPT-2, GPT-Neo, OPT, LLaMA/Mistral/Gemma, BLOOM, Falcon, RWKV, RecurrentGemma, LFM2.
 
     AutoModel.from_pretrained() loads the BASE model class (LlamaModel, BloomModel, etc.)
     not the CausalLM wrapper. Each family needs both paths: base class AND ForCausalLM wrapper.
@@ -92,6 +92,15 @@ def _find_blocks_and_proj(model):
     # OPT: .decoder.layers, proj = block.fc2 (input is ReLU(fc1(x)))
     if hasattr(model, 'decoder') and hasattr(model.decoder, 'layers'):
         return model.decoder.layers, lambda b: b.fc2
+    # LFM2 (LiquidAI): all layers have .feed_forward.w2 (SwiGLU: w1=gate, w3=up, w2=down)
+    # Both conv blocks and attn blocks carry an Lfm2MLP (feed_forward)
+    if (hasattr(model, 'layers')
+            and not hasattr(model, 'h')
+            and not hasattr(model, 'decoder')
+            and not hasattr(model, 'transformer')
+            and hasattr(model.layers[0], 'feed_forward')
+            and hasattr(model.layers[0].feed_forward, 'w2')):
+        return model.layers, lambda b: b.feed_forward.w2
     # RecurrentGemma (Griffin): AutoModel returns RecurrentGemmaModel directly
     # Uses .layers[i].mlp_block.down_proj (NOT .mlp)
     if (hasattr(model, 'layers')
@@ -120,6 +129,8 @@ def _find_blocks_and_proj(model):
         layers = model.model.layers
         if hasattr(layers[0], 'mlp_block') and hasattr(layers[0].mlp_block, 'down_proj'):
             return layers, lambda b: b.mlp_block.down_proj  # RecurrentGemma ForCausalLM
+        if hasattr(layers[0], 'feed_forward') and hasattr(layers[0].feed_forward, 'w2'):
+            return layers, lambda b: b.feed_forward.w2      # LFM2 ForCausalLM wrapper
         if hasattr(layers[0], 'mlp') and hasattr(layers[0].mlp, 'down_proj'):
             return layers, lambda b: b.mlp.down_proj
         if hasattr(layers[0], 'mlp') and hasattr(layers[0].mlp, 'fc2'):
