@@ -282,6 +282,21 @@ FFN probes on GPT-2-small with seeds 42, 43, 44 yield consistent mean_bipolar sc
 
 **LFM3-1.7B (LiquidAI, tri-hybrid gated-conv+SWA+global-attn, 1.7B parameters)**: 24/24 layers confirmed with mean_bipolar=+0.0634, max=+0.1531@L23 (terminal conv block), all 24/24 at p=0.0010. LFM3 is LiquidAI's third-generation hybrid architecture using three distinct operator types at different layers: 13 gated short-range convolutions (kernel_size=7), 5 sliding window attention (SWA) blocks, and 6 global attention blocks, with every layer also carrying a standard SwiGLU MLP (here called `feed_forward`, naming identical to LFM2). Like LFM2, all FFN layers show Turing organization regardless of which operator type is adjacent. The depth profile shows an early surge at L05 (conv, +0.1086), a mid-layer plateau/dip (L14-L18, range +0.027 to +0.046), and a strong terminal acceleration peaking at L23 (conv, +0.1531). The key quantitative finding: FFN layers adjacent to conv blocks (mean=+0.064) and FFN layers adjacent to attention/SWA blocks (mean=+0.062) show statistically indistinguishable bipolar scores, confirming that the Turing organization is entirely local to the FFN computation and independent of the surrounding operator. With LFM3 confirmed as the **11th architecture family**, the campaign now spans 27 models, 758 total FFN layers, and 11 architecture families — including representatives of transformers, hybrid recurrent-attention, hybrid conv-attention, and tri-hybrid conv-attention-SWA architectures.
 
+
+
+**§4.6 Stage 2: FFN-Specificity Principle (LFM2 conv.out_proj probe)**
+
+To test whether Turing organization is specific to FFN-type computations or extends to arbitrary compute primitives, we conducted a Stage 2 probe hooking the conv block output projection (`conv.out_proj`) in LFM2-1.2B for all 10 conv layers. This directly probes the gated 1D convolution computation — a spatial operator that operates across the temporal dimension rather than pointwise, and whose d_conv=2048 (equal to d_model, no intermediate expansion) is structurally different from the FFN's d_ffn=8192 (4× expansion).
+
+**Stage 2 results**: 10/10 conv layers show positive bipolar scores (mean=+0.0023, max=+0.0060@L15, z-scores 3.5–31.2, all p<0.002). However, this organization is **10–27× weaker** than the FFN organization in the same layers (FFN conv-layer mean=+0.023, max=+0.1564). The terminal layer L15 (a conv block) shows the highest conv.out_proj score (+0.0060), consistent with the Terminal Layer Dominance pattern holding in both computation streams.
+
+| Computation | Mean bipolar | Max bipolar | Positive layers | Z-score range |
+|-------------|-------------|-------------|-----------------|---------------|
+| FFN `feed_forward.w2` (all 16 layers) | +0.0455 | +0.1564@L15 | 16/16 | 28–152 |
+| Conv `conv.out_proj` (10 conv layers) | +0.0023 | +0.0060@L15 | 10/10 | 3.5–31 |
+
+**FFN-Specificity Principle**: The gated convolution computation shows weak but statistically real bipolar structure — not random noise — but at an intensity roughly 20× weaker than the FFN. We interpret this as: (1) the FFN is the **primary locus** of Turing organization, emerging from the nonlinear activation + multiplicative gating dynamics of the SwiGLU MLP; (2) the conv computation shows **secondary organization**, possibly an echo of the Turing-organized residual stream that the conv block reads from; (3) the 4× neuron-count difference (d_conv=2048 vs d_ffn=8192) partially explains the difference — fewer neurons available for bipolar specialization — but even correcting for this, the conv organization remains substantially weaker. We therefore do not claim a 7th invariance; instead, the Stage 2 result refines the law to: **Turing organization is an FFN-specific phenomenon, not a general property of arbitrary learned linear projections.** This conclusion is consistent with theoretical Turing-network models, where the activator-inhibitor dynamics emerge specifically from the two-pathway structure of gated MLPs.
+
 ## 5. Discussion
 
 ### 5.1 Why Does This Happen?
