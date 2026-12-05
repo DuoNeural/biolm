@@ -54,6 +54,10 @@ def parse_args():
                    help='output JSON path')
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--fp16', action='store_true', help='Load model in fp16 for large models')
+    p.add_argument('--random-weights', action='store_true',
+                   help='Initialize model with random weights from config (negative control)')
+    p.add_argument('--hook-target', choices=['ffn', 'attn'], default='ffn',
+                   help='Hook FFN down-projection (default) or attention output projection (wrong-layer control)')
     return p.parse_args()
 
 
@@ -126,9 +130,34 @@ def _find_blocks_and_proj(model):
     )
 
 
-def register_ffn_hooks(model):
+def _find_attn_blocks_and_proj(model):
+    """Wrong-layer control: hook attention output projection input instead of FFN."""
+    if hasattr(model, 'transformer') and hasattr(model.transformer, 'h'):
+        blocks = model.transformer.h
+        h0 = blocks[0]
+        if hasattr(h0, 'attn') and hasattr(h0.attn, 'c_proj'):
+            return blocks, lambda b: b.attn.c_proj
+        if hasattr(h0, 'self_attention') and hasattr(h0.self_attention, 'dense'):
+            return blocks, lambda b: b.self_attention.dense
+    if hasattr(model, 'h') and not hasattr(model, 'transformer'):
+        h0 = model.h[0]
+        if hasattr(h0, 'attn') and hasattr(h0.attn, 'c_proj'):
+            return model.h, lambda b: b.attn.c_proj
+        if hasattr(h0, 'self_attention') and hasattr(h0.self_attention, 'dense'):
+            return model.h, lambda b: b.self_attention.dense
+    if hasattr(model, 'decoder') and hasattr(model.decoder, 'layers'):
+        return model.decoder.layers, lambda b: b.self_attn.out_proj
+    if hasattr(model, 'layers') and hasattr(model.layers[0], 'self_attn'):
+        return model.layers, lambda b: b.self_attn.o_proj
+    if hasattr(model, 'model') and hasattr(model.model, 'layers'):
+        return model.model.layers, lambda b: b.self_attn.o_proj
+    raise AttributeError(f"Cannot find attention blocks in {type(model).__name__}.")
+
+
+def register_ffn_hooks(model, hook_target='ffn'):
     """
-    Hook into FFN intermediate activations (pre-down-projection).
+    Hook into FFN intermediate activations (pre-down-projection), or attention
+    output projection input when hook_target='attn' (wrong-layer control).
     Returns (handles_list, activations_dict).
     activations[layer_idx] = list of arrays (batch, seq_len, d_ffn)
     Supports GPT-2, GPT-Neo, OPT, LLaMA, BLOOM.
@@ -136,7 +165,10 @@ def register_ffn_hooks(model):
     activations = {}
     handles = []
 
-    blocks, proj_getter = _find_blocks_and_proj(model)
+    if hook_target == 'attn':
+        blocks, proj_getter = _find_attn_blocks_and_proj(model)
+    else:
+        blocks, proj_getter = _find_blocks_and_proj(model)
     for i, block in enumerate(blocks):
         activations[i] = []
 
@@ -317,7 +349,7 @@ def main():
     print(f'[PROBE] Device: {device}')
     print(f'[PROBE] Model: {args.model}')
 
-    from transformers import AutoModel, AutoTokenizer
+    from transformers import AutoConfig, AutoModel, AutoTokenizer
     # Falcon in legacy trust_remote_code mode has a parallel-block architecture where
     # only L0's hooks capture live activations (MLP shares residual stream oddly).
     # The native HF port (no trust_remote_code) has standard block layout and works.
@@ -327,7 +359,12 @@ def main():
     tokenizer.pad_token = tokenizer.eos_token
     import torch as _torch
     _dtype = _torch.float16 if args.fp16 else _torch.float32
-    model = AutoModel.from_pretrained(args.model, trust_remote_code=_trc, torch_dtype=_dtype).eval().to(device)
+    if args.random_weights:
+        print('[PROBE] Initializing RANDOM WEIGHTS from config (untrained control)')
+        cfg = AutoConfig.from_pretrained(args.model, trust_remote_code=_trc)
+        model = AutoModel.from_config(cfg, trust_remote_code=_trc).to(dtype=_dtype).eval().to(device)
+    else:
+        model = AutoModel.from_pretrained(args.model, trust_remote_code=_trc, torch_dtype=_dtype).eval().to(device)
 
     # Fallback patch for any remaining custom model missing get_head_mask.
     if not hasattr(model, 'get_head_mask'):
@@ -378,7 +415,7 @@ def main():
     print(f'[PROBE] {len(texts)} candidate sequences available')
 
     # Register hooks
-    handles, activations = register_ffn_hooks(model)
+    handles, activations = register_ffn_hooks(model, hook_target=args.hook_target)
     target_layers = args.layers or list(range(n_layers))
 
     # Forward passes
