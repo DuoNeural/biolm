@@ -97,15 +97,19 @@ def _find_blocks_and_proj(model):
             and hasattr(model.layers[0], 'mlp')):
         layers = model.layers
         if hasattr(layers[0].mlp, 'down_proj'):
-            return layers, lambda b: b.mlp.down_proj      # LLaMA / Mistral / Gemma SwiGLU
+            return layers, lambda b: b.mlp.down_proj      # LLaMA / Mistral / Gemma / Qwen SwiGLU
         if hasattr(layers[0].mlp, 'dense_4h_to_h'):
             return layers, lambda b: b.mlp.dense_4h_to_h  # Pythia / GPT-NeoX
+        if hasattr(layers[0].mlp, 'fc2'):
+            return layers, lambda b: b.mlp.fc2            # Phi-2 (fc1→gelu→fc2)
         return layers, lambda b: b.mlp.down_proj           # fallback
-    # LlamaForCausalLM / MistralForCausalLM / GemmaForCausalLM wrapper (model.model.layers)
+    # LlamaForCausalLM / MistralForCausalLM / GemmaForCausalLM / PhiForCausalLM wrapper
     if hasattr(model, 'model') and hasattr(model.model, 'layers'):
         layers = model.model.layers
         if hasattr(layers[0].mlp, 'down_proj'):
             return layers, lambda b: b.mlp.down_proj
+        if hasattr(layers[0].mlp, 'fc2'):
+            return layers, lambda b: b.mlp.fc2            # Phi-2 wrapper path
         if hasattr(layers[0].mlp, 'c_proj'):
             return layers, lambda b: b.mlp.c_proj
         return layers, lambda b: b.mlp.down_proj           # fallback
