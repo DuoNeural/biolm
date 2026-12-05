@@ -109,6 +109,14 @@ def _find_blocks_and_proj(model):
             and not hasattr(model, 'transformer')
             and hasattr(model.layers[0], 'mlp_block')):
         return model.layers, lambda b: b.mlp_block.down_proj
+    # LFM2 / LFM3: .layers[i].feed_forward.w2 (SwiGLU w1=gate, w3=up, w2=down)
+    if (hasattr(model, 'layers')
+            and not hasattr(model, 'h')
+            and not hasattr(model, 'decoder')
+            and not hasattr(model, 'transformer')
+            and hasattr(model.layers[0], 'feed_forward')
+            and hasattr(model.layers[0].feed_forward, 'w2')):
+        return model.layers, lambda b: b.feed_forward.w2
     # LlamaModel / MistralModel / GemmaModel — AutoModel loads base class directly
     # Base class has .layers directly (not .model.layers)
     if (hasattr(model, 'layers')
