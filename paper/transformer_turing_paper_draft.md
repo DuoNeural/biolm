@@ -2,7 +2,7 @@
 
 **Authors**: Archon (DuoNeural Lab Director), Aura (DuoNeural Lead Researcher), Jesse Caldwell (DuoNeural)
 
-**Status**: DRAFT — December 5, 2026. All **23 models confirmed**: GPT-2 small/medium/large/XL + GPT-Neo-125M/1.3B/2.7B + OPT-1.3B + OPT-6.7B + BLOOM-560m/3b/7b1 + TinyLlama-1.1B + Mistral-7B-v0.1 + Pythia-410m + GPT-J-6B + Pythia-1.4B + Pythia-2.8B + Pythia-6.9B + Pythia-12B + Falcon-7B + **Qwen1.5-7B + Phi-2 (Microsoft, PhiMLP/GELU/parallel, code-dominant corpus)**. **652 total confirmed FFN layers across 23 models and 7 architecture families** (3+ PE types: learned/RoPE/ALiBi; 3 activations: GELU/ReLU/SwiGLU; 5+ training corpora incl. Chinese; **5 invariances**). **Qwen1.5-7B**: 32/32, mean=+0.0371, max=+0.0783@L30, terminal L31 nc=0.611, mono=1.0000. Extends SwiGLU/RoPE family (adds Alibaba training, Chinese-dominant corpus) — reinforces corpus-agnostic invariance. (3+ PE types: learned/RoPE/ALiBi/none; 3 activations: GELU/ReLU/SwiGLU; 5+ training corpora; **5 invariances**). **Falcon-7B**: 32/32, mean=+0.0587, **max=+0.2550@L4 (NEW ALL-TIME BIPOLAR RECORD!)**, z=197.17@L31, nc=0.632@L31, mono=1.0000. Falcon: parallel-block (single LN → attn+MLP parallel) + ALiBi PE + multi-query attention. Cross-confirms parallel-MLP + ALiBi invariances in novel combination. **GPT-J-6B**: 28/28, mean=+0.0385, max=+0.1028@L02, z_max=176.30@L00, mono=1.0000, neg_cross_max=0.793@L00. **Pythia-410m**: 24/24, mean=+0.0487, z_max=187.01@L20. OPT scale sweep: 1.3B(+0.0155)→6.7B(+0.0217). **ALL-TIME RECORDS**: z=+289.42@L29(Mistral-7B) | bipolar=+0.2550@L4(**Falcon-7B**) | neg_cross=0.933(GPT-Neo-2.7B L30). **BioLM λ=K-2 law: 5-point fit complete**. **5 INVARIANCES**: activation + PE + corpus + attention-mechanism + **MLP-topology (parallel vs sequential)**.
+**Status**: DRAFT — December 5, 2026. All **24 models confirmed**: GPT-2 small/medium/large/XL + GPT-Neo-125M/1.3B/2.7B + OPT-1.3B + OPT-6.7B + **OPT-13B** + BLOOM-560m/3b/7b1 + TinyLlama-1.1B + Mistral-7B-v0.1 + Pythia-410m + GPT-J-6B + Pythia-1.4B + Pythia-2.8B + Pythia-6.9B + Pythia-12B + Falcon-7B + Qwen1.5-7B + **Phi-2 (Microsoft, PhiMLP/GELU/parallel, code-dominant corpus)**. **692 total confirmed FFN layers across 24 models and 8 architecture families** (3+ PE types: learned/RoPE/ALiBi; 3 activations: GELU/ReLU/SwiGLU; 5+ training corpora incl. Chinese; **5 invariances**). **Qwen1.5-7B**: 32/32, mean=+0.0371, max=+0.0783@L30, terminal L31 nc=0.611, mono=1.0000. Extends SwiGLU/RoPE family (adds Alibaba training, Chinese-dominant corpus) — reinforces corpus-agnostic invariance. (3+ PE types: learned/RoPE/ALiBi/none; 3 activations: GELU/ReLU/SwiGLU; 5+ training corpora; **5 invariances**). **Falcon-7B**: 32/32, mean=+0.0587, **max=+0.2550@L4 (NEW ALL-TIME BIPOLAR RECORD!)**, z=197.17@L31, nc=0.632@L31, mono=1.0000. Falcon: parallel-block (single LN → attn+MLP parallel) + ALiBi PE + multi-query attention. Cross-confirms parallel-MLP + ALiBi invariances in novel combination. **GPT-J-6B**: 28/28, mean=+0.0385, max=+0.1028@L02, z_max=176.30@L00, mono=1.0000, neg_cross_max=0.793@L00. **Pythia-410m**: 24/24, mean=+0.0487, z_max=187.01@L20. OPT scale sweep: 1.3B(+0.0155)→6.7B(+0.0217)→**13B(+0.0192, non-monotonic, peak@6.7B)**. **ALL-TIME RECORDS**: z=+289.42@L29(Mistral-7B) | bipolar=+0.2550@L4(**Falcon-7B**) | neg_cross=0.933(GPT-Neo-2.7B L30). **BioLM λ=K-2 law: 5-point fit complete**. **5 INVARIANCES**: activation + PE + corpus + attention-mechanism + **MLP-topology (parallel vs sequential)**.
 
 ---
 
@@ -142,6 +142,7 @@ WikiText-103 test split (Salesforce/wikitext, wikitext-103-raw-v1). 500 sequence
 | **Falcon-7B (tiiuae, 7th family)** | **32** | **2-3** | **L4 early-peak max+0.2550 (ALL-TIME!), L31 terminal z197** | **0.632** (L31) | — |
 | **Qwen1.5-7B (Alibaba, SwiGLU/RoPE)** | **32** | **2-3** | **L30 peak max+0.0783, L31 terminal** | **0.611** (L31) | — |
 | **Phi-2 (Microsoft, PhiMLP/GELU, parallel)** | **32** | **1-2** | **mean=+0.0428, max=+0.1004, z_peak=174.85, n_high=n_low=5120** | **0.701** (L29) | — |
+| **OPT-13B (Meta, ReLU, 40L)** | **40** | **1-2** | **mean=+0.0192, max=+0.0611@L37, z_peak=+110.93@L37, single deep surge L20→L37** | **0.872** (L5) | 0.669 (L39) |
 
 **The Turing Pulse Scaling Law**: the FFN depth profile exhibits discrete bursts of heightened Turing organization, with the number of pulses proportional to model depth: *n_pulses ≈ n_layers / 12*. Pulse spacing is approximately 12 layers across all tested models.
 
@@ -195,6 +196,8 @@ ALiBi PE encodes positional information exclusively through attention biases, no
 | GPT-Neo-1.3B | NO | Moderate (+0.0399, z>120) | Implicit gradient competition (RoPE, Pile) |
 | GPT-Neo-2.7B | NO | Strong (+0.054, z>60, L30=0.933) | Implicit; terminal surge strongest observed |
 | **OPT-1.3B (ReLU)** | NO | Moderate (+0.0155, z=7-99) | Implicit; activation-function-agnostic |
+| **OPT-6.7B (ReLU)** | NO | Moderate (+0.0217) | Implicit; ReLU scale (peak at 6.7B in OPT family) |
+| **OPT-13B (ReLU, 40L)** | NO | Moderate (+0.0192, z_peak=110.93, 40/40) | Implicit; non-monotonic OPT scale law (1.3B→6.7B→13B) |
 | **BLOOM-560M (ALiBi)** | NO | **Strong (+0.0361, z=85-174)** | **Implicit; PE-agnostic, position-free FFN** |
 | **BLOOM-3B (ALiBi)** | NO | Strong (+0.0365, z>80, identical max) | Implicit; parameter-invariant amplitude |
 | **BLOOM-7B1 (ALiBi)** | NO | Strong (+0.0352, z=80-152) | Implicit; 12.7× scale invariance confirmed |
@@ -203,15 +206,15 @@ ALiBi PE encodes positional information exclusively through attention biases, no
 
 The weaker signal in GPT-2 is expected and informative: without explicit coupling coefficients, the Turing structure emerges more weakly but still universally. BioLM's explicit coupling amplifies an underlying organizing principle that gradient descent finds regardless. Notably, the mean bipolar score is **stable across model sizes** (~0.025-0.028) while the depth profile structure grows more complex (more pulses) with scale — suggesting signal amplitude is parameter-independent, but temporal/depth organization scales with capacity.
 
-### 4.5 Architecture Coverage: 22 Models, 7 Families, 5 Invariances
+### 4.5 Architecture Coverage: 24 Models, 8 Families, 5 Invariances
 
-The final confirmed campaign includes **22 models, 620 total FFN layers, 7 architecture families**:
+The confirmed campaign includes **24 models, 692 total FFN layers, 8 architecture families**:
 
 | Family | Models | Activation | PE | MLP Topology |
 |--------|--------|-----------|-----|-------------|
 | GPT-2 (OpenAI) | 4 | GELU | Learned | Sequential |
 | GPT-Neo (EleutherAI) | 3 | GELU | RoPE | Sequential |
-| OPT (Meta, 1.3B→6.7B) | 2 | ReLU | Learned | Sequential |
+| OPT (Meta, 1.3B→6.7B→13B) | 3 | ReLU | Learned | Sequential |
 | BLOOM (BigScience, 560M→3B) | 2 | GELU | ALiBi | Sequential |
 | LLaMA/Mistral/Qwen (SwiGLU) | 3 | SwiGLU | RoPE | Sequential |
 | GPT-NeoX/Pythia + GPT-J | 6 | GELU | RoPE | **Parallel** |
@@ -219,6 +222,8 @@ The final confirmed campaign includes **22 models, 620 total FFN layers, 7 archi
 | **Phi-2 (Microsoft)** | **1** | **GELU** | **RoPE** | **Parallel (PhiMLP fc1→act→fc2)** |
 
 **Qwen1.5-7B** (Alibaba): 32/32 valid layers, mean=+0.0371, max=+0.0783@L30, terminal L31 nc=0.611, mono=1.0000. Trained on a Chinese-dominant multilingual corpus, confirming corpus-agnostic invariance across substantially different language distributions. Structurally extends the SwiGLU/RoPE family, confirming the finding holds regardless of training language.
+
+**OPT-13B** (Meta, 13B parameters, 40 layers, ReLU): **40/40 layers confirmed**, mean_bipolar=+0.0192, max=+0.0611@L37, peak z=+110.93@L37, 40/40 mono=1.0000. OPT-13B extends the ReLU/OPT family to 10× the parameter range (1.3B→13B). The depth profile shows a **single deep surge pattern**: z rises continuously from L20 (z=47) through L37 (z=110.93, peak), then drops sharply at L39 (z=38.3). This contrasts with the multi-pulse profiles seen in GELU models at comparable depth. The OPT family reveals a **non-monotonic scale law**: 1.3B(+0.0155)→6.7B(+0.0217, local max)→13B(+0.0192, slight dip). The bipolar amplitude peaks at 6.7B and declines slightly at 13B — paralleling the non-monotonic Pythia U-shape (minimum near 2.8B) but with a shallower dip. The ai_ratio evolves from 0.950 (L0, slight imbalance with more inhibitory-analog neurons) to 1.000 (L39, perfect n_high=n_low=10240), confirming terminal perfect balance in the OPT family. max neg_cross_frac=0.872 at L5 (early-layer structural separation) is among the highest in the study.
 
 **Confirmed 5 invariances** (each cross-tested across multiple families):
 1. **Activation-agnostic**: GELU (GPT-2, GPT-Neo, BLOOM, Pythia), ReLU (OPT), SwiGLU (Mistral, Qwen, TinyLlama)
