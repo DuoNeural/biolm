@@ -307,14 +307,18 @@ def main():
     print(f'[PROBE] Model: {args.model}')
 
     from transformers import AutoModel, AutoTokenizer
-    tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True)
+    # Falcon in legacy trust_remote_code mode has a parallel-block architecture where
+    # only L0's hooks capture live activations (MLP shares residual stream oddly).
+    # The native HF port (no trust_remote_code) has standard block layout and works.
+    _is_falcon = 'falcon' in args.model.lower()
+    _trc = not _is_falcon  # skip trust_remote_code for Falcon to use native port
+    tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=_trc)
     tokenizer.pad_token = tokenizer.eos_token
     import torch as _torch
     _dtype = _torch.float16 if args.fp16 else _torch.float32
-    model = AutoModel.from_pretrained(args.model, trust_remote_code=True, torch_dtype=_dtype).eval().to(device)
+    model = AutoModel.from_pretrained(args.model, trust_remote_code=_trc, torch_dtype=_dtype).eval().to(device)
 
-    # Falcon (trust_remote_code, old HF) lacks get_head_mask from PreTrainedModel.
-    # Patch it in so the internal forward call doesn't throw AttributeError.
+    # Fallback patch for any remaining custom model missing get_head_mask.
     if not hasattr(model, 'get_head_mask'):
         model.get_head_mask = lambda head_mask, num_layers, **kw: [None] * num_layers
 
