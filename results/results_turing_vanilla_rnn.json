@@ -1,0 +1,30 @@
+{
+  "VanillaRNN_1986": {
+    "trained": {
+      "bipolar": 0.011325050469803456,
+      "z": 19.577317646385836,
+      "p": 0.0,
+      "name": "VanillaRNN_1986_trained",
+      "n_tokens": 76800,
+      "dim": 1024
+    },
+    "random": {
+      "bipolar": 0.00047651305955564175,
+      "z": 1.3730246032897604,
+      "p": 0.092,
+      "name": "VanillaRNN_1986_random",
+      "n_tokens": 76800,
+      "dim": 1024
+    },
+    "delta": 0.010848537410247815,
+    "x_mult": 23.766505959698772,
+    "confirmed": true,
+    "n_params_M": 80.919121,
+    "n_steps": 60000,
+    "hidden": 1024,
+    "n_layers": 2,
+    "seq_len": 128,
+    "lr": 0.001,
+    "nonlinearity": "tanh"
+  }
+}

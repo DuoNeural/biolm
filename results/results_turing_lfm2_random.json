@@ -1,0 +1,11 @@
+{
+  "model": "LiquidAI/LFM2-1.2B",
+  "mode": "random_weights",
+  "summary": {
+    "random_mean": 0.00040495964402532025,
+    "random_max": 0.001450776201378063,
+    "n_layers": 16,
+    "trained_mean": 0.0455,
+    "delta_estimate": 0.045095040355974676
+  }
+}

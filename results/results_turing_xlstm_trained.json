@@ -1,0 +1,525 @@
+{
+  "summary": {
+    "mean": 0.01118591495818342,
+    "max": 0.0441630871219035,
+    "max_layer": "backbone.blocks.14.mlstm_layer.out_proj",
+    "n_layers": 64,
+    "time_s": 122.3
+  },
+  "layers": [
+    {
+      "bipolar": 0.005074729507837831,
+      "z": 45.832266833089015,
+      "p": 0.0,
+      "name": "backbone.blocks.0.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.001640645460306032,
+      "z": 10.329911171270735,
+      "p": 0.0,
+      "name": "backbone.blocks.0.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.003466259221373427,
+      "z": 38.36750550573335,
+      "p": 0.0,
+      "name": "backbone.blocks.1.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.006225818570289352,
+      "z": 28.735460655291796,
+      "p": 0.0,
+      "name": "backbone.blocks.1.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.005702249183351209,
+      "z": 35.96739071965336,
+      "p": 0.0,
+      "name": "backbone.blocks.10.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.01074739189384753,
+      "z": 47.09513872708005,
+      "p": 0.0,
+      "name": "backbone.blocks.10.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.004187351695253519,
+      "z": 19.926133818496464,
+      "p": 0.0,
+      "name": "backbone.blocks.11.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.012591424488640268,
+      "z": 40.16762258011545,
+      "p": 0.0,
+      "name": "backbone.blocks.11.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.006318733863273166,
+      "z": 20.583558503884554,
+      "p": 0.0,
+      "name": "backbone.blocks.12.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.0340074573889029,
+      "z": 54.697947472544136,
+      "p": 0.0,
+      "name": "backbone.blocks.12.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.0035569560094351046,
+      "z": 17.4698052783598,
+      "p": 0.0,
+      "name": "backbone.blocks.13.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.02912507167222148,
+      "z": 64.56344306622424,
+      "p": 0.0,
+      "name": "backbone.blocks.13.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.0052840739540501325,
+      "z": 23.303234149543677,
+      "p": 0.0,
+      "name": "backbone.blocks.14.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.0441630871219035,
+      "z": 98.96118323035056,
+      "p": 0.0,
+      "name": "backbone.blocks.14.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.005767851450810083,
+      "z": 26.152347109977708,
+      "p": 0.0,
+      "name": "backbone.blocks.15.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.01879761869411178,
+      "z": 47.90423992206757,
+      "p": 0.0,
+      "name": "backbone.blocks.15.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.005418584910308838,
+      "z": 23.510827623333054,
+      "p": 0.0,
+      "name": "backbone.blocks.16.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.021438447727919394,
+      "z": 52.673324132039006,
+      "p": 0.0,
+      "name": "backbone.blocks.16.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.006642973442883063,
+      "z": 30.07870413476552,
+      "p": 0.0,
+      "name": "backbone.blocks.17.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.03020732616729245,
+      "z": 80.23205011848744,
+      "p": 0.0,
+      "name": "backbone.blocks.17.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.007251193760448306,
+      "z": 31.248031174592843,
+      "p": 0.0,
+      "name": "backbone.blocks.18.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.04405443154062749,
+      "z": 112.6356239397099,
+      "p": 0.0,
+      "name": "backbone.blocks.18.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.006139166054172238,
+      "z": 25.419142336690722,
+      "p": 0.0,
+      "name": "backbone.blocks.19.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.023725261265341614,
+      "z": 80.6952231318665,
+      "p": 0.0,
+      "name": "backbone.blocks.19.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.0017719084282378306,
+      "z": 22.57744897541231,
+      "p": 0.0,
+      "name": "backbone.blocks.2.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.00334391041829567,
+      "z": 9.61368667266155,
+      "p": 0.0,
+      "name": "backbone.blocks.2.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.004554412030892534,
+      "z": 23.58225468492091,
+      "p": 0.0,
+      "name": "backbone.blocks.20.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.01720349218591188,
+      "z": 47.322614641789954,
+      "p": 0.0,
+      "name": "backbone.blocks.20.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.005739599947814621,
+      "z": 32.74157732657535,
+      "p": 0.0,
+      "name": "backbone.blocks.21.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.035274306809743555,
+      "z": 95.49884556625432,
+      "p": 0.0,
+      "name": "backbone.blocks.21.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.002019281170051821,
+      "z": 14.658884509072115,
+      "p": 0.0,
+      "name": "backbone.blocks.22.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.03134063656186306,
+      "z": 114.4940093012165,
+      "p": 0.0,
+      "name": "backbone.blocks.22.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.0024210181419509827,
+      "z": 20.857124368645447,
+      "p": 0.0,
+      "name": "backbone.blocks.23.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.019396014289498033,
+      "z": 71.96507730442544,
+      "p": 0.0,
+      "name": "backbone.blocks.23.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.0029906430423910823,
+      "z": 27.06489220000607,
+      "p": 0.0,
+      "name": "backbone.blocks.24.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.022242451574876775,
+      "z": 81.30679770155591,
+      "p": 0.0,
+      "name": "backbone.blocks.24.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.002385475332186456,
+      "z": 22.3127122137789,
+      "p": 0.0,
+      "name": "backbone.blocks.25.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.017724577609334477,
+      "z": 74.83718490249134,
+      "p": 0.0,
+      "name": "backbone.blocks.25.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.0015127047337625589,
+      "z": 14.991259100756691,
+      "p": 0.0,
+      "name": "backbone.blocks.26.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.017103252573077626,
+      "z": 83.63938765168726,
+      "p": 0.0,
+      "name": "backbone.blocks.26.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.0012546331340255565,
+      "z": 11.59570230715556,
+      "p": 0.0,
+      "name": "backbone.blocks.27.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.010037425508548602,
+      "z": 49.909204028308665,
+      "p": 0.0,
+      "name": "backbone.blocks.27.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.0017926138039181516,
+      "z": 17.767948557132105,
+      "p": 0.0,
+      "name": "backbone.blocks.28.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.028300654323330794,
+      "z": 90.27081575071524,
+      "p": 0.0,
+      "name": "backbone.blocks.28.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.001414978334602538,
+      "z": 13.748790978346792,
+      "p": 0.0,
+      "name": "backbone.blocks.29.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.013069314926035497,
+      "z": 60.58127405270833,
+      "p": 0.0,
+      "name": "backbone.blocks.29.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.0016871078494434487,
+      "z": 21.14787701750116,
+      "p": 0.0,
+      "name": "backbone.blocks.3.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.005047696555050904,
+      "z": 5.586982149663542,
+      "p": 0.004,
+      "name": "backbone.blocks.3.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.0022986849415608974,
+      "z": 18.784703761491148,
+      "p": 0.0,
+      "name": "backbone.blocks.30.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.01227355259112907,
+      "z": 60.84059684322799,
+      "p": 0.0,
+      "name": "backbone.blocks.30.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.006679148024739503,
+      "z": 33.82440673795423,
+      "p": 0.0,
+      "name": "backbone.blocks.31.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.03240025687407655,
+      "z": 122.05178996128717,
+      "p": 0.0,
+      "name": "backbone.blocks.31.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.0014417746496975942,
+      "z": 19.751890553811652,
+      "p": 0.0,
+      "name": "backbone.blocks.4.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.0020936369658971716,
+      "z": 2.2435187807616215,
+      "p": 0.036,
+      "name": "backbone.blocks.4.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.0015082152327363487,
+      "z": 18.87879745411296,
+      "p": 0.0,
+      "name": "backbone.blocks.5.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.004885241438980902,
+      "z": 11.115809778031432,
+      "p": 0.0,
+      "name": "backbone.blocks.5.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.0030133747357839417,
+      "z": 31.409943888663992,
+      "p": 0.0,
+      "name": "backbone.blocks.6.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.006340316337321391,
+      "z": 9.572726284220243,
+      "p": 0.0,
+      "name": "backbone.blocks.6.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.004091090426680153,
+      "z": 35.51883754177299,
+      "p": 0.0,
+      "name": "backbone.blocks.7.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.005291995095590806,
+      "z": 21.1329731755106,
+      "p": 0.0,
+      "name": "backbone.blocks.7.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.008249520514739858,
+      "z": 49.91298550749573,
+      "p": 0.0,
+      "name": "backbone.blocks.8.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.014109988754205424,
+      "z": 36.457681465594106,
+      "p": 0.0,
+      "name": "backbone.blocks.8.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    },
+    {
+      "bipolar": 0.009168605153208225,
+      "z": 52.57377268052465,
+      "p": 0.0,
+      "name": "backbone.blocks.9.ffn.proj_down",
+      "n_tokens": 12800,
+      "dim": 10944
+    },
+    {
+      "bipolar": 0.010890941257945885,
+      "z": 45.393915401566886,
+      "p": 0.0,
+      "name": "backbone.blocks.9.mlstm_layer.out_proj",
+      "n_tokens": 12800,
+      "dim": 4096
+    }
+  ],
+  "model": "/workspace/.hf_home/hub/models--NX-AI--xLSTM-7b/snapshots/9dc507bd0939cf372a4a4f667335651d8e49dddb/",
+  "mode": "TRAINED"
+}

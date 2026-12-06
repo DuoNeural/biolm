@@ -315,6 +315,25 @@ All baselines use identical probe methodology (n_perm=500, corr_sample=512) with
 ---
 
 
+### 4.8 Ancient Recurrent Architectures & The Deep Network Turing Law (1986–2024)
+
+To test whether Turing bipolar organization is specific to modern attention/hybrid architectures or is a universal attractor of **backpropagation + depth**, we trained and probed three pre-transformer recurrent architectures on identical WikiText-103 protocols (`2` layers, `hidden=1024`, `60k` steps, `seq_len=128`, `lr=0.001`), each paired with its PyTorch-default-initialized random-weights baseline (`76,800` tokens, `dim=1024`):
+
+**Table R2: Ancient Recurrent Architecture Controls (`results_turing_ancient_archs.json`, `results_turing_vanilla_rnn.json`)**
+
+| Architecture | Era | Params | Trained Bipolar (`z`, `p`) | Random Bipolar (`z`, `p`) | **Δ (trained − random)** | x-Multiple |
+|---|---|---|---|---|---|---|
+| **VanillaRNN (`tanh`, Elman 1990)** | 1986–1990 | `80.92M` | **`+0.011325`** (`z=+19.58, p=0.0`) | `+0.000477` (`z=+1.37, p=0.092`) | **`+0.010849`** | **23.77×** |
+| **GRU (Cho et al. 2014)** | 2014 | `88.27M` | **`+0.011241`** (`z=+27.43, p=0.0`) | `+0.002566` (`z=+4.80, p=0.0`) | **`+0.008676`** | **4.38×** |
+| **LSTM (Hochreiter & Schmidhuber 1997)** | 1997 | `91.94M` | **`+0.008683`** (`z=+16.43, p=0.0`) | `+0.001357` (`z=+2.53, p=0.016`) | **`+0.007326`** | **6.40×** |
+
+**Key findings:**
+1. **Backprop-Era Universalism (1986–2024):** All three pre-transformer recurrent families confirm positive `Δ` above random initialization. Notably, `VanillaRNN_1986` is **not statistically significant at random initialization** (`+0.000477, z=+1.37, p=0.092`), yet BPTT training drives it to **`+0.011325` (`z=+19.58, p=0.0`, `23.77×`)** — establishing that bipolar activator-inhibitor organization predates self-attention, SwiGLU, RMSNorm, and even gating mechanisms by 27–38 years.
+2. **Quantitative `xLSTM-7B` Locus Dissociation (`results_turing_xlstm_*.json`):** Breaking down the 64 probed projections in `xLSTM-7B` (`32` `mlstm_layer.out_proj` + `32` `ffn.proj_down`) confirms that the matrix-memory recurrent unit is the primary Turing locus: `mlstm_layer.out_proj` averages **`+0.018284`** (`max=+0.044163@L14`, vs random `+0.000103`), **4.47× stronger** than `ffn.proj_down` (**`+0.004088`** mean, `max=+0.009169`, vs random `-0.000010`).
+3. **Reframing to the Deep Network Turing Law:** Together with Table R1 (14 modern families, 13 confirmed + GLA negative control), these results generalize the Transformer Turing Law to the **Deep Network Turing Law**: *backpropagation + depth spontaneously induces activator-inhibitor bipolar organization across sequence-processing architectures spanning 1986–2024, localized in whichever nonlinear/matrix-memory sub-block carries the primary capacity bottleneck (FFN in Transformers/LFM, `mLSTM out_proj` in xLSTM, recurrent hidden state in VanillaRNN/LSTM/GRU).*
+
+---
+
 **Red-Team Conclusion**: The random weights finding requires the central claim to be reframed from "pre-trained transformers show Turing structure" to "pre-trained transformers show significantly greater Turing organization than randomly initialized models at the same architecture, and this excess scales with model size and training quality." The core result stands; the effect size is the quantity of interest, not the absolute bipolar score. The attention control opens a new direction: Turing organization in the full residual stream.
 
 ---
