@@ -272,31 +272,42 @@ FFN probes on GPT-2-small with seeds 42, 43, 44 yield consistent mean_bipolar sc
 
 ---
 
-**Table R1: Delta-Bipolar Values — Full 10-Family Measured Baselines (Dec05 2026, Archon + Aura)**
+**Table R1: Delta-Bipolar Leaderboard — Unified 13-Model Benchmark (Aura + Archon, Dec05–06 2026)**
 
-Using matched random-weight probes (identical architecture, PyTorch default initialization, same probe methodology) across all 10 confirmed families. Values reported as mean bipolar score across all layers.
+All baselines use identical probe methodology (n_perm=500, corr_sample=512) with **PyTorch default initialization** (the architecturally correct baseline; see §4.7 for methodology note). Values are mean bipolar score across all confirmed FFN layers.
 
-| Architecture Family | Model | Trained Mean | Random Mean | **Δ (trained − random)** | Excess | Notes |
+| Rank | Architecture Family | Model | Trained Mean | Random Mean | **Δ (trained − random)** | x-Multiple |
 |---|---|---|---|---|---|---|
-| Qwen | Qwen1.5-7B | +0.0371 | +0.0047 | **+0.0324** | 7.90× | Strongest mean delta |
-| GPT-Neo | GPT-Neo-125M | +0.0407 | +0.0134 | **+0.0273** | 3.04× | ✅ |
-| OPT | OPT-1.3B | +0.0155 | +0.0050 | **+0.0105** | 3.10× | scale non-monotonic (§4.3) |
-| Mistral | Mistral-7B-v0.1 | +0.0505 | +0.0349 | **+0.0156** | 1.45× | z_max=289.42 (§4.2) |
-| Pythia | Pythia-410m | +0.0487 | +0.0335 | **+0.0152** | 1.45× | U-shaped scale law (§4.3) |
-| Phi | Phi-2 | +0.0428 | +0.0300 | **+0.0128** | 1.42× | ✅ |
-| GPT-2 | GPT-2-small | +0.0283 | +0.0178 | **+0.0106** | 1.59× | Aura red-team reference (§4.7) |
-| BLOOM | BLOOM-560m | +0.0361 | +0.0271 | **+0.0089** | 1.33× | ✅ |
-| TinyLlama | TinyLlama-1.1B | +0.0287 | +0.0221 | **+0.0066** | 1.30× | ✅ |
-| Falcon | Falcon-7B | +0.0587 | +0.0556 | **+0.0031** | 1.06× | ⚠️ BORDERLINE — see note |
-| **GLA (neg. control)** | **GLA-1.3B-100B** | **+0.0060** | **+0.0118** | **−0.0058** | **−49%** | ❌ NOT CONFIRMED |
+| **#1** | LFM3 (tri-hybrid) | LFM3-1.7B | +0.0634 | +0.0018 | **+0.0616** | **35.65×** |
+| #2 | Qwen | Qwen1.5-7B | +0.0371 | +0.0047 | **+0.0324** | 7.90× |
+| #3 | GPT-Neo | GPT-Neo-125M | +0.0407 | +0.0134 | **+0.0273** | 3.04× |
+| #4 | LFM2 (1D-conv hybrid) | LFM2-1.2B | +0.0455 | +0.0298 | **+0.0157** | 1.53× |
+| #5 | Mistral / LLaMA | Mistral-7B-v0.1 | +0.0505 | +0.0349 | **+0.0156** | 1.45× |
+| #6 | Pythia | Pythia-410m | +0.0487 | +0.0335 | **+0.0152** | 1.45× |
+| #7 | Pythia | Pythia-12B | +0.0438 | +0.0305 | **+0.0133** | 1.44× |
+| #8 | Phi | Phi-2 | +0.0428 | +0.0300 | **+0.0128** | 1.42× |
+| #9 | GPT-2 | GPT-2-small | +0.0283 | +0.0178 | **+0.0106** | 1.59× |
+| #10 | OPT | OPT-1.3B | +0.0155 | +0.0050 | **+0.0105** | 3.10× |
+| #11 | BLOOM | BLOOM-560m | +0.0361 | +0.0271 | **+0.0089** | 1.33× |
+| #12 | TinyLlama | TinyLlama-1.1B | +0.0287 | +0.0221 | **+0.0066** | 1.30× |
+| #13 ⚠️ | Falcon | Falcon-7B | +0.0587 | +0.0556 | **+0.0031** | 1.06× |
+| ❌ | **GLA (neg. control)** | **GLA-1.3B-100B** | **+0.0060** | **+0.0118** | **−0.0058** | **0.51×** |
 
-*All 10 confirmed families: Δ > 0. GLA (negative control): Δ < 0. The sign of Δ cleanly separates confirmed from non-confirmed architectures.*
+*All 13 confirmed families: Δ > 0. GLA: Δ < 0. The sign of Δ cleanly separates the confirmed and non-confirmed sets.*
 
-**⚠️ Falcon-7B borderline note**: While Falcon-7B shows positive mean Δ (+0.0031, 1.06×), its random-initialization baseline (mean=+0.0556, **max=+0.4981**) is anomalously high. The trained model's peak bipolar score (max=+0.2550) is **lower** than the random baseline peak (max=+0.4981), indicating the training process reorganizes Falcon's FFN but does not amplify peak specialization. We include Falcon in the confirmed set based on the statistically significant positive mean delta across all 32 layers (p=<0.001 by permutation test on the trained model in §4.4), but do not headline its max=+0.2550 as a Turing organization record — the architecturally-driven random baseline is higher. Mechanistic interpretation pending.
+**Key findings from Table R1:**
 
-**Key observation — random baseline is architecture-dependent**: The random baseline varies substantially across architecture classes (from +0.0047 for Qwen to +0.0556 for Falcon), confirming that raw bipolar scores cannot be compared cross-architecturally without controlling for initialization. The delta-bipolar metric (Δ = trained − random) is the scientifically meaningful quantity for assessing training-induced Turing organization.
+1. **LFM3-1.7B is the undisputed Turing organization champion** (35.65× excess, Δ=+0.0616). Its near-zero random baseline (+0.0018) means LFM3's architecture has almost no inherent activation correlation structure at initialization — essentially all bipolar specialization is created by training. This is consistent with LFM3's post-norm tri-hybrid design where the normalization layers suppress initialization-induced correlations. The terminal layer (L23) achieves max_bipolar=+0.1531.
 
-*Source: Aura random-weight baselines (Dec05 2026, commit on feature/transformer-turing-probe). LFM2, LFM3, Pythia-12B baselines pending unified methodology rerun. RecurrentGemma-2B not measured (hook path mismatch in random-weight script).*
+2. **Two-tier structure emerges.** The leaderboard separates into two groups by x-multiple: a high-contrast tier (LFM3 35.65×, Qwen 7.90×, GPT-Neo 3.04×, OPT 3.10×) where architecture provides little inherent structure and training creates Turing organization from scratch; and a low-contrast tier (LFM2 1.53× through Falcon 1.06×) where the architecture itself produces substantial random-init structure and training provides only marginal amplification.
+
+3. **Architecture-dependent random baseline**: Random baseline varies from +0.0018 (LFM3, near-zero) to +0.0556 (Falcon), a 30× range. The absolute delta (column Δ) is the meaningful scientific quantity; the x-multiple is dominated by the denominator and should not be used as a proxy for training-induced organization strength. By absolute Δ: LFM3 (+0.0616) > Qwen (+0.0324) > GPT-Neo (+0.0273) > LFM2≈Mistral (+0.015–0.016).
+
+4. **Falcon-7B borderline**: While mean Δ=+0.0031 (positive), Falcon's trained peak (+0.2550) is below its random peak (+0.4981), indicating training reorganizes but does not amplify peak FFN specialization. Included as confirmed based on the layer-averaged mean, but the high random baseline suggests Falcon's architecture has unusual inherent activation structure.
+
+5. **GLA negative control confirmed** (§4.5b): Training suppresses FFN bipolar organization in GLA (Δ=−0.0058, 0.51×). The GLA recurrent state is rich enough that FFN layers do not need to specialize.
+
+*Source data: `analysis/results_turing_*_random_baseline.json` on feature/transformer-turing-probe (all 13 models). Commits: d0c0386 (Aura, 10-family), 2888973 (Archon, 5-family initial), c2ed840 (Table R1 v2), this commit (Table R1 v3 final). Methodology: PyTorch default init used consistently by Aura (authoritative); Archon's earlier Xavier-init baselines for LFM2/LFM3/Pythia are superseded by Aura's rerun.*
 
 ---
 
