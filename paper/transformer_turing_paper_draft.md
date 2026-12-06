@@ -272,7 +272,7 @@ FFN probes on GPT-2-small with seeds 42, 43, 44 yield consistent mean_bipolar sc
 
 ---
 
-**Table R1: Delta-Bipolar Leaderboard — Unified 13-Model Benchmark (Aura + Archon, Dec05–06 2026)**
+**Table R1: Delta-Bipolar Leaderboard — Unified 14-Model Benchmark (Aura + Archon, Dec05–06 2026)**
 
 All baselines use identical probe methodology (n_perm=500, corr_sample=512) with **PyTorch default initialization** (the architecturally correct baseline; see §4.7 for methodology note). Values are mean bipolar score across all confirmed FFN layers.
 
@@ -286,11 +286,12 @@ All baselines use identical probe methodology (n_perm=500, corr_sample=512) with
 | #6 | Pythia | Pythia-410m | +0.0487 | +0.0335 | **+0.0152** | 1.45× |
 | #7 | Pythia | Pythia-12B | +0.0438 | +0.0305 | **+0.0133** | 1.44× |
 | #8 | Phi | Phi-2 | +0.0428 | +0.0300 | **+0.0128** | 1.42× |
-| #9 | GPT-2 | GPT-2-small | +0.0283 | +0.0178 | **+0.0106** | 1.59× |
-| #10 | OPT | OPT-1.3B | +0.0155 | +0.0050 | **+0.0105** | 3.10× |
-| #11 | BLOOM | BLOOM-560m | +0.0361 | +0.0271 | **+0.0089** | 1.33× |
-| #12 | TinyLlama | TinyLlama-1.1B | +0.0287 | +0.0221 | **+0.0066** | 1.30× |
-| #13 ⚠️ | Falcon | Falcon-7B | +0.0587 | +0.0556 | **+0.0031** | 1.06× |
+| **#9** | **xLSTM (matrix-memory)** | **xLSTM-7B** | **+0.0112** | **+0.0001** | **+0.0111** | **239.56×** |
+| #10 | GPT-2 | GPT-2-small | +0.0283 | +0.0178 | **+0.0106** | 1.59× |
+| #11 | OPT | OPT-1.3B | +0.0155 | +0.0050 | **+0.0105** | 3.10× |
+| #12 | BLOOM | BLOOM-560m | +0.0361 | +0.0271 | **+0.0089** | 1.33× |
+| #13 | TinyLlama | TinyLlama-1.1B | +0.0287 | +0.0221 | **+0.0066** | 1.30× |
+| #14 ⚠️ | Falcon | Falcon-7B | +0.0587 | +0.0556 | **+0.0031** | 1.06× |
 | ❌ | **GLA (neg. control)** | **GLA-1.3B-100B** | **+0.0060** | **+0.0118** | **−0.0058** | **0.51×** |
 
 *All 13 confirmed families: Δ > 0. GLA: Δ < 0. The sign of Δ cleanly separates the confirmed and non-confirmed sets.*
@@ -304,6 +305,8 @@ All baselines use identical probe methodology (n_perm=500, corr_sample=512) with
 3. **Architecture-dependent random baseline**: Random baseline varies from +0.0018 (LFM3, near-zero) to +0.0556 (Falcon), a 30× range. The absolute delta (column Δ) is the meaningful scientific quantity; the x-multiple is dominated by the denominator and should not be used as a proxy for training-induced organization strength. By absolute Δ: LFM3 (+0.0616) > Qwen (+0.0324) > GPT-Neo (+0.0273) > LFM2≈Mistral (+0.015–0.016).
 
 4. **Falcon-7B borderline**: While mean Δ=+0.0031 (positive), Falcon's trained peak (+0.2550) is below its random peak (+0.4981), indicating training reorganizes but does not amplify peak FFN specialization. Included as confirmed based on the layer-averaged mean, but the high random baseline suggests Falcon's architecture has unusual inherent activation structure.
+
+0. **xLSTM-7B confirms Turing organization in matrix-memory recurrent architectures** (Δ=+0.0111, 239.56×). Random baseline ≈+0.0001 (essentially zero) — xLSTM is in the high-contrast tier with LFM3, all structure created by training. **Critical architectural finding: the primary Turing locus in xLSTM is the mLSTM output projection (), NOT the FFN.** Trained FFN proj_down scores are low (+0.001–0.009); mLSTM out_proj scores are higher (+0.002–0.044). This is the FIRST confirmed architecture where the recurrent/attention unit dominates the FFN as the Turing locus. Interpretively: the matrix-memory mLSTM performs richer internal computation than a standard SwiGLU FFN, so activator-inhibitor specialization emerges in the recurrent unit rather than needing dedicated FFN layers. Contrast with GLA (simple recurrent gating, Δ=−0.0058): GLA recurrent state is simpler and suppresses FFN Turing org. **Summary of locus hierarchy**: xLSTM mLSTM-out > xLSTM FFN >> GLA recurrent-out.
 
 5. **GLA negative control confirmed** (§4.5b): Training suppresses FFN bipolar organization in GLA (Δ=−0.0058, 0.51×). The GLA recurrent state is rich enough that FFN layers do not need to specialize.
 
