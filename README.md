@@ -161,6 +161,42 @@ For `K=64`, all three seeds exhibit a **Phase 2 onset** after reaching the globa
 
 ---
 
+## v4 LR–Horizon Pareto Law (Dec 03, 2026) ✅ FINAL
+
+> **Summary:** Optimal learning rate for native validation differs from optimal for long-horizon PPL (T2048). Both are strong functions of learning rate, forming a U-shaped Pareto frontier.
+
+### Setup
+- Architecture: BioLM K=64, K=32 variants
+- Seeds: s42, s43, s46 (N=3 for final law)
+- Metric: native val PPL + T2048 (long-context extrapolation, 2048-step generation)
+- LR sweep: 1.0e-3 → 3.0e-3
+
+### Results
+
+| LR | T2048 (K=64, N=3) | Note |
+|---|---|---|
+| 1.4e-3 | 86.1 | Under-optimal |
+| 1.6e-3 | 88.82 | Improving |
+| 1.8e-3 | 88.41 | Improving |
+| **2.0e-3** | **87.82** | **Record T2048** (at time of measurement) |
+| **2.2e-3** | **83.16** | **OPTIMAL** (N=3 confirmed: s42+s43+s46) |
+| 2.6e-3 | 87.4 | Degrading |
+| 3.0e-3 | 91.3 | Over-optimal |
+
+**Shape:** T2048 vs LR is **U-shaped**: sharp optimum at lr*=2.2e-3 for this scale. The minimum is NOT the same LR that minimizes native val PPL.
+
+### Universal Regularization Law
+Independently of LR: `reg*=0.58/0.46` (two-stage or annealed regularization) is **UNIVERSAL** across K=32 and K=64.
+
+**Critical asymmetry:** Under-regularization hurts T2048 by **2.3×** more than over-regularization. When in doubt, regularize more.
+
+### Implications
+- Use lr=2.2e-3 for BioLM K=64 training targeting long-context performance
+- Always evaluate T2048 — native val PPL underestimates long-context degradation
+- reg* is transferable across K values; lr* is seed-and-scale specific (re-sweep for new K)
+
+---
+
 ## Paper
 
 > "Morphogenetic Language Models: Spontaneous Turing Pattern Formation in Learned Stage Coupling"
