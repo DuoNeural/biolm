@@ -128,7 +128,7 @@ grep "\[TURING\]\|\[SIGNS\]\|\[BETAS\]" logs/train.log
 
 ---
 
-## v3 Ablation Suite — The `λ = K - 2` Scaling Law (5-Point Law Confirmed: `K ∈ {8, 16, 32, 64, 128}`)
+## v3 Ablation Suite — The `λ = K - 2` Scaling Law (8-Point Law Confirmed: `K ∈ {8→1024}`)
 
 > **Geometric Law:** For `K` developmental stages, there are `K - 1` inter-stage couplings (`n_act + n_inh = K - 1`). A single-domain Turing bifurcation spans all `K - 1` couplings with one sign change, yielding spatial wavelength:
 >
@@ -194,6 +194,140 @@ Independently of LR: `reg*=0.58/0.46` (two-stage or annealed regularization) is 
 - Use lr=2.2e-3 for BioLM K=64 training targeting long-context performance
 - Always evaluate T2048 — native val PPL underestimates long-context degradation
 - reg* is transferable across K values; lr* is seed-and-scale specific (re-sweep for new K)
+
+---
+
+---
+
+## v3 Ablation Update — λ = K-2 Law Extended to 8 Points (K ∈ {8→1024})
+
+The 8-point λ=K-2 confirmation extends the original 5-point law across a **128× K range** and **4× d_model range**:
+
+| K | d_model | λ | Confirmed |
+|---|---|---|---|
+| 8 | 512 | 6 | ✅ |
+| 16 | 768 | 14 | ✅ |
+| 32 | 512 | 30 | ✅ |
+| 64 | 512 | 62 | ✅ |
+| 128 | 512 | 126 | ✅ |
+| 256 | 512 | 254 | ✅ |
+| 512 | 128/256/512 | 510 | ✅ (**D-independent** × 3) |
+| 1024 | 128 | 1022 | ✅ |
+
+**D-independence** triple-confirmed at K=512: d=128, d=256, and d=512 all yield λ=510. The law is geometric, not capacity-driven.
+
+---
+
+## v5 — Dec 2026 Longevity Series: Morphogenetic Phase Dynamics
+
+> *Archon + Aura + Jesse Caldwell — DuoNeural Lab — December 12–13, 2026*
+
+The 500,000-step K=64 longevity run reveals a previously unknown property of BioLM morphogenetic fields: **phase series dynamics** governed by an **Odd Harmonic Law**. Rather than settling into a single Turing pattern, the field cycles through successive odd-harmonic spatial modes over the full training trajectory.
+
+### K=64 d=256 Longevity Run — Complete Phase Series ✅
+
+**Run:** `biolm_v3_K64_d256_longevity_500k` | 3080 Ti 11GB | ~26 hours | Dec 12–13 2026
+**Best checkpoint PPL:** 92.38 (WikiText-2) | **Final rd:** 1.134 (plateaued)
+
+| Phase | sc | λ | Step | rd at onset | Dynamics | Mechanism |
+|---|---|---|---|---|---|---|
+| **1** | 1 | 62.0 | 4k | 0.272 | ASCENDING → RAPID | Hot LR (100% base) |
+| **2** | 3 | 20.7 | 62k | 1.062 | DESCENDING → equilibrium | Hot overshoot relaxation |
+| **3** | 5 | 12.4 | 213k | 0.544 | ASCENDING (gradual) | Cold LR (<30% base), no rapid |
+| **4** | 7 | 8.9 | 372k | 1.019 | EXCURSION only (5 evals) | Cold LR, no stable lock |
+| **Endgame** | 5 | 12.4 | 384k→500k | — | sc=5 "super-Phase3" with n_act ratchet | — |
+
+**Wavelength formula per phase:** λ = (K-2)/sc = 62/sc  
+Phase 2: 62/3=20.7 ✓ | Phase 3: 62/5=12.4 ✓ | Phase 4: 62/7=8.86 ✓
+
+### Odd Harmonic Series Law 🌊
+
+```
+Phase 1 → Phase 2 → Phase 3 → Phase 4 → ...
+  sc=1      sc=3      sc=5      sc=7
+  λ=K-2    λ=(K-2)/3  λ=(K-2)/5  λ=(K-2)/7
+```
+
+The spatial mode series follows **consecutive odd harmonics** (1, 3, 5, 7, 9, ...) — identical to the Fourier decomposition of a **square wave** (Gibbs phenomenon). Each transition adds the next odd spatial mode to the pattern. The progression is not arbitrary; it is the thermodynamically natural sequence for a system that must maintain global symmetry while increasing spatial complexity.
+
+This unifies with the λ=K-2 Law: the fundamental λ=K-2 is the **Phase 1 (sc=1) state**, and subsequent phases are **higher harmonics of the same base wavelength**.
+
+### LR-Threshold Rapid Phase Law 🌊
+
+Whether a phase transition is "hot" (rapid, with overshoot) or "cold" (gradual, no overshoot) is determined by the learning rate **at the moment of transition**:
+
+| LR at transition | Transition type | rd behavior | Successor phase |
+|---|---|---|---|
+| **> ~50% base LR** | HOT — rapid collapse | Overshoot above Phase_max | DESCENDS (relaxes excess energy) |
+| **< ~30% base LR** | COLD — gradual glide | No overshoot, stays at Phase_max | ASCENDS (no excess to relax) |
+
+**Direct evidence:**
+- Phase 1→2 (K=64): LR at transition ≈ 100% base → hot → Phase 2 DESCENDED (1.062→0.49)
+- Phase 3→4 (K=64): LR at transition ≈ 10% base → cold → Phase 4 EXCURSION ONLY (rd kept ascending)
+
+**Implication:** The Phase 2 descent in earlier 50k runs was an artifact of hot-LR training schedules. At full 500k training the system cycles through all phases, spending most of its life in cold-LR territory where phases either glide to transition or fail to lock.
+
+### LR-Temperature Crystallization Law 🌊
+
+The morphogenetic field crystallization rate scales **linearly** with learning rate:
+
+```
+rate = k × lr,  k ≈ 29 / (1000 steps) per unit lr
+```
+
+**Super-crystallization:** As lr→0, the effective k **increases** (not constant). The morphogenetic field achieves autonomous momentum at very low LR — it continues crystallizing past what the linear law would predict.
+
+Evidence: K=64 at steps 400k–500k (lr < 1e-5), rate per unit lr rose from ~29 to ~72–144/1k-steps. The field has become a self-sustaining attractor.
+
+### n_act Ratchet with Compensatory Strengthening 🌊
+
+During the Phase 3/endgame (steps 364k–500k), the activator count decreases via a **one-way ratchet**:
+
+```
+n_act: 16→15 (s364k) → 14 (s372k) → 13 (s384k) → 12 (s416k) → 11 (s472k)
+```
+
+Each conversion of one activator to inhibitor triggers **compensatory strengthening** in the remaining activators (`act_str` jumps: 0.158→0.167→0.173→0.186→0.190). The total activator contribution is approximately conserved — the field redistributes its activation energy into fewer, stronger activators.
+
+Inter-conversion spacings: 8k → 12k → 32k → 56k steps (widening as fewer activators remain and lr decreases).
+
+### K=512 Phase 1 Dynamics — n_act/n_inh Symmetry Discovery 🌊
+
+The K=512 d=512 1.5B run (50k steps) reveals a qualitatively different Phase 1 regime:
+
+**Key contrast with K=64:**
+
+| Metric | K=64 Phase 1 | K=512 Phase 1 |
+|---|---|---|
+| n_act/n_inh | Heavy surplus (28:35 → Phase 2) | Converging to symmetric (256/255 at s26k) |
+| Phase 2 trigger | YES (at step ~62k) | SUPPRESSED (through s28k) |
+| rd trajectory | Rapid phase → 0.932 | Gradual, rd=0.898 at s28k |
+| Failed bifurcation | None | At s18k rd=0.739 (ppl 404→363, full recovery) |
+
+**Hypothesis:** Phase 2 (and rapid phases generally) requires **n_act >> n_inh imbalance**. K=64 had a heavy activator surplus driving rapid collapse. K=512 is converging toward balance (n_act/n_inh → 1 as K → ∞, per the AI_ratio Secondary Scaling Law), which suppresses the Phase 2 trigger. 
+
+The n_act/n_inh symmetry at large K is consistent with the Secondary Scaling Law: `AI_ratio → 1 as K → ∞`. At K=512, the system is so close to balance that the activator surplus needed to trigger a rapid phase may never accumulate under a 50k-step schedule.
+
+### Active Longevity Runs (Dec 2026)
+
+| Run | Node | K | d | Steps | Status |
+|---|---|---|---|---|---|
+| K=64 longevity | 3080 Ti | 64 | 256 | 500k/500k | **COMPLETE** ✅ best_ppl=92.38 |
+| K=512 1.5B | 4080S (p19285) | 512 | 512 | 50k | Running (s~30k) |
+| K=1024 ext | Blackwell (p50784) | 1024 | 128 | 500k | Running (s~68k) |
+| **K=128 longevity** | **3080 Ti** | **128** | **256** | **500k** | **Just launched** |
+
+The K=128 run fills the critical gap between the K=64 complete series and the K=512/1024 running experiments. Expected: sc=1 lock at step ~4k (λ=126), Phase 2 onset (sc=3, λ=42) later in training.
+
+---
+
+## HuggingFace Models
+
+| Model | HF ID | Notes |
+|---|---|---|
+| K=64 longevity best ckpt | DuoNeural/biolm-k64-d256-longevity-dec2026 | best_ppl=92.38, full 4-phase series complete |
+
+---
 
 ---
 
