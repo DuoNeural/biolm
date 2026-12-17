@@ -34,7 +34,7 @@ This is not engineered. No Turing loss, no symmetry-breaking objective. Pure gra
 
 **53/53 ODD in Phase 2** across all tested seeds and K values at d=96. Zero even sc values in established Phase 2 across >200 evaluations. Even under maximal frustration (K=96 d=96, 20k+ training steps), trajectories like sc=7→3→3→5→5→3→3 never visit even values.
 
-**What counts as "established Phase 2"**: `n_inh ≥ 5` and `inh_str > 0.01` (or scale-invariantly, `n_inh / (K-1) ≥ 0.05`, `inh_str > 0.01`, and anti-symmetric BCs locked: `beta_0 > 0.01` and `beta_{K-2} < -0.01`). During the Phase 1→2 nucleation transient (`n_inh ∈ {0,1}`, `inh_str ≈ 0`, output BC not yet negative), `sc=0` or `sc=2` can transiently appear — this is not a violation. Once `beta_0 > 0` and `beta_{K-2} < 0` are locked, `sc` is **mathematically forced to be odd**.
+**What counts as "established Phase 2"**: n_inh ≥ 5 and inh_str > 0.01. During the Phase 1→2 nucleation transient (n_inh ∈ {0,1}, inh_str ≈ 0), sc=0 or sc=2 can transiently appear — this is not a violation.
 
 ### 3. LR-Nucleation Temperature Law + Kramers Escape
 
@@ -97,20 +97,18 @@ At each evaluation step, we analyze the sign pattern of `stage_betas`:
 
 ```python
 def measure_turing(betas):
-    b = betas.detach().cpu().numpy()
-    signs = np.where(b > 0, 1, -1)
+    signs = np.sign(betas.detach().cpu().numpy())
     # Count sign changes (domain walls)
     sc = int(np.sum(np.abs(np.diff(signs)) > 0))
-    # Legacy logger wavelength: (len(betas) - 1) / sc = (K - 2) / sc
-    wavelength = (len(betas) - 1) / sc if sc > 0 else float('inf')
+    # Wavelength of the dominant mode
+    wavelength = (len(betas)) / sc if sc > 0 else float('inf')
     # Inhibitor characterization
     n_inh = int(np.sum(signs < 0))
-    act_str = float(b[b > 0].mean()) if np.any(b > 0) else 0.0
-    inh_str = float(np.abs(b[b < 0]).mean()) if np.any(b < 0) else 0.0
-    bc_locked = bool(b[0] > 0.01 and b[-1] < -0.01)  # guarantees odd sc
+    act_str = float(betas[betas > 0].mean()) if any(betas > 0) else 0.0
+    inh_str = float(betas[betas < 0].abs().mean()) if any(betas < 0) else 0.0
     return dict(sign_changes=sc, wavelength=wavelength,
                 n_act=int(np.sum(signs > 0)), n_inh=n_inh,
-                act_str=act_str, inh_str=inh_str, bc_locked=bc_locked)
+                act_str=act_str, inh_str=inh_str)
 ```
 
 Logged as `[TURING]` lines during training.
@@ -135,12 +133,23 @@ Logged as `[TURING]` lines during training.
 |---|---|---|---|---|---|
 | 8–512 | 256 | 1–3 | sc=1 | sc=1 | Immediate lock at large d |
 | 1024 | 128 | 1 | sc=1 | sc=1 | P(random)< 2^{-1022} |
-| 96 | 96 | 3 | sc=3–9 | sc=1–7 | Frustrated; LR-dependent |
+| 96 | 96 | 3 | sc=3–**11** | sc=1–**11** | Frustrated; sc broad at all T |
 | 98 | 96 | 3 | sc=1–7 | sc=1–5 | Kramers escape demonstrated |
 | 50 | 96 | 3 | sc=0–1 | sc=1 | Parity holds |
 
+**Kramers LR Temperature Sweep** (K=96 d=96):
+
+| LR (T) | Nucleation sc | Escape behavior | Key observation |
+|---|---|---|---|
+| 1e-4 (cold) | {1, 7, **11**} (s42, s43, s44) | FROZEN — no escape in 30k steps | sc=11 = highest sc ever observed |
+| ~3e-4 (warm) | {3, 7} (two runs s42) | Stuck for 20k-30k+ steps; below escape threshold | Distribution broad at warm T too |
+| 1e-3 (hot) | {9, 3} (s42, s43) | Kramers escape within 2k-12k steps | Both escape to sc=1 regardless of nucleation sc |
+
+> **LR controls escape rate, NOT nucleation distribution.** Nucleation sc is stochastic at ALL temperatures. High T → escape to sc=1; Low T → frozen in nucleation sc.
+
 **53/53 ODD** (Phase 2 evaluations, K=50+K=96+K=98 at d=96, n=3×3K)  
-**11/11 K values** show sc=1 universality at d=256
+**11/11 K values** show sc=1 universality at d=256  
+**All nucleation sc values {1, 3, 7, 9, 11}: ODD ✅** — parity invariant holds at all temperatures
 
 ---
 
