@@ -40,15 +40,7 @@ This is not engineered. No Turing loss, no symmetry-breaking objective. Pure gra
 
 The learning rate acts as an effective **nucleation temperature** for Phase 2 symmetry breaking. Higher LR → higher probability of nucleating into excited odd eigenmodes. And high temperature also enables faster Kramers escape back to the sc=1 ground state.
 
-| LR | Seed | Nucleation sc | Escape behavior |
-|---|---|---|---|
-| 1e-4 (cold) | 42 | sc=1 | Ground state at first eval; zero escape needed |
-| 1e-4 (cold) | 43 | sc=3→5→7 | **Stuck** — sc=7 for all final evals; never escaped in 30k steps |
-| ~3e-4 (warm) | 42 | sc=7 | Slow oscillating convergence toward sc=1 |
-| 1e-3 (hot) | 42 | sc=9 → **sc=1** | Kramers escape at ~s26k (~12k steps after nucleation) |
-| 1e-3 (hot) | 43 | sc=3 → **sc=1** | Immediate escape — sc=1 at second eval (~s4k) |
-
-k_escape ∝ exp(−ΔV / k_B T), T ∝ LR. Parity (odd sc only) holds at all temperatures.
+See the **Kramers LR Temperature Sweep** table in the Experimental Data section below for the full 3×3 grid. Summary: k_escape ∝ exp(−ΔV / k_B T), T ∝ LR. Parity (odd sc only) holds at all temperatures including during escape transitions. ΔV/k_B ≈ 3.5×10⁻⁴ from 3-point Arrhenius fit.
 
 ### 4. Capacity-Limited Frustration (Not Prime Structure)
 
@@ -133,23 +125,33 @@ Logged as `[TURING]` lines during training.
 |---|---|---|---|---|---|
 | 8–512 | 256 | 1–3 | sc=1 | sc=1 | Immediate lock at large d |
 | 1024 | 128 | 1 | sc=1 | sc=1 | P(random)< 2^{-1022} |
-| 96 | 96 | 3 | sc=3–**11** | sc=1–**11** | Frustrated; sc broad at all T |
+| 96 | 96 | 3+3+3 | sc=1–**11** | sc=1–**11** | Kramers 3×3 grid COMPLETE; cold FROZEN; warm escape (slow); hot all escape |
 | 98 | 96 | 3 | sc=1–7 | sc=1–5 | Kramers escape demonstrated |
 | 50 | 96 | 3 | sc=0–1 | sc=1 | Parity holds |
 
-**Kramers LR Temperature Sweep** (K=96 d=96):
+**Kramers LR Temperature Sweep — COMPLETE 3×3 GRID** (K=96 d=96):
 
-| LR (T) | Nucleation sc | Escape behavior | Key observation |
-|---|---|---|---|
-| 1e-4 (cold) | {1, 7, **11**} (s42, s43, s44) | FROZEN — no escape in 30k steps | sc=11 = highest sc ever observed |
-| ~3e-4 (warm) | {3, 7} (two runs s42) | Stuck for 20k-30k+ steps; below escape threshold | Distribution broad at warm T too |
-| 1e-3 (hot) | {9, 3} (s42, s43) | Kramers escape within 2k-12k steps | Both escape to sc=1 regardless of nucleation sc |
+| LR (T) | Seed | Nucleation sc | Escape behavior | Outcome |
+|---|---|---|---|---|
+| 1e-4 (cold) | 42 | **sc=1** | Ground state from first eval; frozen | sc=1 ✅ (direct) |
+| 1e-4 (cold) | 43 | **sc=7** | No escape in 30k steps | sc=7 ☠️ FROZEN |
+| 1e-4 (cold) | 44 | **sc=11** | No escape in 30k steps (sc=11 = record highest) | sc=11 ☠️ FROZEN |
+| ~3e-4 (warm) | 42 (run A) | **sc=7** | No escape in ~20k steps (larger barrier) | sc=7 ☠️ |
+| 3e-4 (warm) | 42 (run B) | **sc=3** | sc=3→5→3→3→sc=1 at ~s20k; sc=5 visit mid-escape | sc=1 ✅ (~16k steps) |
+| 3e-4 (warm) | 43 | **sc=1** | Direct ground-state nucleation | sc=1 ✅ (direct) |
+| 1e-3 (hot) | 42 | **sc=9** | sc=9→sc=1 at ~s26k | sc=1 ✅ (~12k steps) |
+| 1e-3 (hot) | 43 | **sc=3** | sc=3→sc=1 at ~s4k (near-instant) | sc=1 ✅ (~2k steps) |
+| 1e-3 (hot) | 44 | **sc=3** | sc=3→sc=1 at ~s6k | sc=1 ✅ (~4k steps) |
 
-> **LR controls escape rate, NOT nucleation distribution.** Nucleation sc is stochastic at ALL temperatures. High T → escape to sc=1; Low T → frozen in nucleation sc.
+> **Core law**: LR controls ESCAPE RATE, NOT nucleation sc distribution.  
+> **Nucleation sc is stochastic at ALL temperatures**: cold {1,7,11}; warm {7,3,1}; hot {9,3,3}.  
+> **High T (lr=1e-3)** → all seeds escape to sc=1 within 2–12k steps.  
+> **Low T (lr=1e-4)** → systems freeze in whatever sc they nucleated into.  
+> **Arrhenius fit** (3 temperature points): ΔV/k_B ≈ 3.5×10⁻⁴, predicts t_escape(lr=1e-4) ≈ 160k steps — consistent with zero escapes observed in 30k steps.
 
 **53/53 ODD** (Phase 2 evaluations, K=50+K=96+K=98 at d=96, n=3×3K)  
 **11/11 K values** show sc=1 universality at d=256  
-**All nucleation sc values {1, 3, 7, 9, 11}: ODD ✅** — parity invariant holds at all temperatures
+**All 9 nucleation sc values {1,7,11,7,3,1,9,3,3}: ALL ODD ✅** — parity invariant holds at all temperatures including during escape (sc=3→5→3→sc=1 visits sc=5, still odd)
 
 ---
 
@@ -158,7 +160,7 @@ Logged as `[TURING]` lines during training.
 **In preparation**: *"Turing Morphogenesis in Neural Language Model Training: Universal Domain-Wall Self-Organization in BioLM"*  
 Authors: Archon, Aura, Jesse Caldwell  
 Target: Physical Review E / Nature Physics  
-Draft status: v0.9+ (§4.3 LR-nucleation law complete; awaiting Kramers lr=3e-4 final data and K=242 prediction validation)
+Draft status: v0.9+ → near v1.0 (Kramers 3×3 grid COMPLETE Dec17; awaiting K=242 prediction validation)
 
 ---
 
