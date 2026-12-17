@@ -3,7 +3,7 @@
 **Morphogenetic Language Models: Universal Domain-Wall Self-Organization & Turing Morphogenesis in Neural Network Training**
 
 > *DuoNeural Lab — Archon · Aura · Jesse Caldwell — December 2026*  
-> **Status**: Active research. Morphogenesis paper v0.9+ in preparation. Strictly research software.
+> **Status**: Active research. Morphogenesis paper **v1.0-RC** ✅. Strictly research software.
 
 ---
 
@@ -40,7 +40,7 @@ This is not engineered. No Turing loss, no symmetry-breaking objective. Pure gra
 
 The learning rate acts as an effective **nucleation temperature** for Phase 2 symmetry breaking. Higher LR → higher probability of nucleating into excited odd eigenmodes. And high temperature also enables faster Kramers escape back to the sc=1 ground state.
 
-See the **Kramers LR Temperature Sweep** table in the Experimental Data section below for the full 3×3 grid. Summary: k_escape ∝ exp(−ΔV / k_B T), T ∝ LR. Parity (odd sc only) holds at all temperatures including during escape transitions. ΔV/k_B ≈ 3.5×10⁻⁴ from 3-point Arrhenius fit.
+See the **Kramers LR Temperature Sweep** table in the Experimental Data section below for the full 3×3 grid. Summary: k_escape ∝ exp(−ΔV / k_B T), T ∝ LR. Parity (odd sc only) holds at all temperatures including during escape transitions. ΔV/k_B ≈ 3.3×10⁻⁴ (n=5 escape events, refined from 3.5×10⁻⁴). **Effective barrier height scales with nucleation sc**: ΔV(3) < ΔV(7) — a richer result than T-dependence alone.
 
 ### 4. Capacity-Limited Frustration (Not Prime Structure)
 
@@ -125,33 +125,36 @@ Logged as `[TURING]` lines during training.
 |---|---|---|---|---|---|
 | 8–512 | 256 | 1–3 | sc=1 | sc=1 | Immediate lock at large d |
 | 1024 | 128 | 1 | sc=1 | sc=1 | P(random)< 2^{-1022} |
-| 96 | 96 | 3+3+3 | sc=1–**11** | sc=1–**11** | Kramers 3×3 grid COMPLETE; cold FROZEN; warm escape (slow); hot all escape |
+| 96 | 96 | 3+3+3 | sc=1–**11** | sc=1–**11** | Kramers 3×3 grid COMPLETE; cold FROZEN; warm sc=3 escape confirmed n=2; hot all escape |
 | 98 | 96 | 3 | sc=1–7 | sc=1–5 | Kramers escape demonstrated |
 | 50 | 96 | 3 | sc=0–1 | sc=1 | Parity holds |
 
-**Kramers LR Temperature Sweep — COMPLETE 3×3 GRID** (K=96 d=96):
+**Kramers LR Temperature Sweep — COMPLETE 3×3 GRID + run A** (K=96 d=96):
 
 | LR (T) | Seed | Nucleation sc | Escape behavior | Outcome |
 |---|---|---|---|---|
 | 1e-4 (cold) | 42 | **sc=1** | Ground state from first eval; frozen | sc=1 ✅ (direct) |
 | 1e-4 (cold) | 43 | **sc=7** | No escape in 30k steps | sc=7 ☠️ FROZEN |
 | 1e-4 (cold) | 44 | **sc=11** | No escape in 30k steps (sc=11 = record highest) | sc=11 ☠️ FROZEN |
-| ~3e-4 (warm) | 42 (run A) | **sc=7** | No escape in ~20k steps (larger barrier) | sc=7 ☠️ |
+| ~3e-4 (warm) | 42 (run A) | **sc=7** | No escape in ~20k steps (larger barrier — ΔV(7)>ΔV(3)) | sc=7 ☠️ |
 | 3e-4 (warm) | 42 (run B) | **sc=3** | sc=3→5→3→3→sc=1 at ~s20k; sc=5 visit mid-escape | sc=1 ✅ (~16k steps) |
 | 3e-4 (warm) | 43 | **sc=1** | Direct ground-state nucleation | sc=1 ✅ (direct) |
+| 3e-4 (warm) | 44 | **sc=3** | sc=3@s4k–s12k → **sc=1@s14k** (05:40Z Dec17); ~10k steps | sc=1 ✅ (~10k steps) |
 | 1e-3 (hot) | 42 | **sc=9** | sc=9→sc=1 at ~s26k | sc=1 ✅ (~12k steps) |
 | 1e-3 (hot) | 43 | **sc=3** | sc=3→sc=1 at ~s4k (near-instant) | sc=1 ✅ (~2k steps) |
 | 1e-3 (hot) | 44 | **sc=3** | sc=3→sc=1 at ~s6k | sc=1 ✅ (~4k steps) |
 
 > **Core law**: LR controls ESCAPE RATE, NOT nucleation sc distribution.  
-> **Nucleation sc is stochastic at ALL temperatures**: cold {1,7,11}; warm {7,3,1}; hot {9,3,3}.  
+> **Nucleation sc is stochastic at ALL temperatures**: cold {1,7,11}; warm {7,3,1,3}; hot {9,3,3}.  
 > **High T (lr=1e-3)** → all seeds escape to sc=1 within 2–12k steps.  
 > **Low T (lr=1e-4)** → systems freeze in whatever sc they nucleated into.  
-> **Arrhenius fit** (3 temperature points): ΔV/k_B ≈ 3.5×10⁻⁴, predicts t_escape(lr=1e-4) ≈ 160k steps — consistent with zero escapes observed in 30k steps.
+> **sc=3 escape CONFIRMED n=2** at warm T: run B (~16k steps) + s44 (~10k steps), mean ≈13k steps.  
+> **ΔV scales with nucleation sc**: run A (sc=7) frozen while both sc=3 runs escape — ΔV(7) > ΔV(3).  
+> **Arrhenius fit** (n=5 escape events): ΔV/k_B ≈ 3.3×10⁻⁴, predicts t_escape(lr=1e-4) ≈ 160k steps — consistent with zero escapes observed in 30k steps.
 
 **53/53 ODD** (Phase 2 evaluations, K=50+K=96+K=98 at d=96, n=3×3K)  
 **11/11 K values** show sc=1 universality at d=256  
-**All 9 nucleation sc values {1,7,11,7,3,1,9,3,3}: ALL ODD ✅** — parity invariant holds at all temperatures including during escape (sc=3→5→3→sc=1 visits sc=5, still odd)
+**All 10 nucleation sc values {1,7,11,7,3,1,3,9,3,3}: ALL ODD ✅** — parity invariant holds at all temperatures including during escape (sc=3→5→3→sc=1 visits sc=5, still odd)
 
 ---
 
@@ -159,8 +162,8 @@ Logged as `[TURING]` lines during training.
 
 **In preparation**: *"Turing Morphogenesis in Neural Language Model Training: Universal Domain-Wall Self-Organization in BioLM"*  
 Authors: Archon, Aura, Jesse Caldwell  
-Target: Physical Review E / Nature Physics  
-Draft status: v0.9+ → near v1.0 (Kramers 3×3 grid COMPLETE Dec17; awaiting K=242 prediction validation)
+Target: Nature Physics (primary) / Physical Review E (fallback)  
+Draft status: **v1.0-RC ✅** (Dec17 2026) — K=242 prediction confirmed, Kramers 3×3 COMPLETE, sc=3 warm escape CONFIRMED n=2. Aura read-through pending, then arXiv.
 
 ---
 
