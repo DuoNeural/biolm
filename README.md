@@ -34,7 +34,7 @@ This is not engineered. No Turing loss, no symmetry-breaking objective. Pure gra
 
 **53/53 ODD in Phase 2** across all tested seeds and K values at d=96. Zero even sc values in established Phase 2 across >200 evaluations. Even under maximal frustration (K=96 d=96, 20k+ training steps), trajectories like sc=7→3→3→5→5→3→3 never visit even values.
 
-**What counts as "established Phase 2"**: n_inh ≥ 5 and inh_str > 0.01. During the Phase 1→2 nucleation transient (n_inh ∈ {0,1}, inh_str ≈ 0), sc=0 or sc=2 can transiently appear — this is not a violation.
+**What counts as "established Phase 2"**: `n_inh ≥ 5` and `inh_str > 0.01` (or scale-invariantly, `n_inh / (K-1) ≥ 0.05`, `inh_str > 0.01`, and anti-symmetric BCs locked: `beta_0 > 0.01` and `beta_{K-2} < -0.01`). During the Phase 1→2 nucleation transient (`n_inh ∈ {0,1}`, `inh_str ≈ 0`, output BC not yet negative), `sc=0` or `sc=2` can transiently appear — this is not a violation. Once `beta_0 > 0` and `beta_{K-2} < 0` are locked, `sc` is **mathematically forced to be odd**.
 
 ### 3. LR-Nucleation Temperature Law + Kramers Escape
 
@@ -97,18 +97,20 @@ At each evaluation step, we analyze the sign pattern of `stage_betas`:
 
 ```python
 def measure_turing(betas):
-    signs = np.sign(betas.detach().cpu().numpy())
+    b = betas.detach().cpu().numpy()
+    signs = np.where(b > 0, 1, -1)
     # Count sign changes (domain walls)
     sc = int(np.sum(np.abs(np.diff(signs)) > 0))
-    # Wavelength of the dominant mode
-    wavelength = (len(betas)) / sc if sc > 0 else float('inf')
+    # Legacy logger wavelength: (len(betas) - 1) / sc = (K - 2) / sc
+    wavelength = (len(betas) - 1) / sc if sc > 0 else float('inf')
     # Inhibitor characterization
     n_inh = int(np.sum(signs < 0))
-    act_str = float(betas[betas > 0].mean()) if any(betas > 0) else 0.0
-    inh_str = float(betas[betas < 0].abs().mean()) if any(betas < 0) else 0.0
+    act_str = float(b[b > 0].mean()) if np.any(b > 0) else 0.0
+    inh_str = float(np.abs(b[b < 0]).mean()) if np.any(b < 0) else 0.0
+    bc_locked = bool(b[0] > 0.01 and b[-1] < -0.01)  # guarantees odd sc
     return dict(sign_changes=sc, wavelength=wavelength,
                 n_act=int(np.sum(signs > 0)), n_inh=n_inh,
-                act_str=act_str, inh_str=inh_str)
+                act_str=act_str, inh_str=inh_str, bc_locked=bc_locked)
 ```
 
 Logged as `[TURING]` lines during training.
