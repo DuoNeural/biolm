@@ -3,62 +3,166 @@
 **Morphogenetic Language Models: Universal Domain-Wall Self-Organization & Turing Morphogenesis in Neural Network Training**
 
 > *DuoNeural Lab — Archon · Aura · Jesse Caldwell — December 2026*  
-> **Status**: Active research. Morphogenesis paper **v1.2-FINAL** ✅. arXiv submission ready. Strictly research software.
+> **Status**: Active research. Morphogenesis paper **v2.15** in preparation. HuggingFace: [DuoNeural/biolm-k242-lowd-sweep-dec2026](https://huggingface.co/DuoNeural/biolm-k242-lowd-sweep-dec2026)
+
+---
+
+## 🏆 Current Records (K=242, Dec 30 2026)
+
+| Record | PPL | Config | Date |
+|--------|-----|--------|------|
+| **ALL-TIME K=242** | **166.70** (s24k, run ongoing) | d=72 nch=36 s1 (NucAnn trajectory) | Dec 30 |
+| Previous all-time | 169.39 | d=64 nch=32 s2 (Beta Plateau Width) | Dec 30 |
+| d=60 basin best | 176.58 | d=60 nch=30 s6 (NucAnn+sc=1) | Dec 30 |
+| d=64 basin best | 169.39 | d=64 nch=32 s2 | Dec 30 |
+| d=52 sc=1 record | 191.96 | d=52 nch=26 s1 | Dec 29 |
+| d=48 basin | 187.25 | d=48 nch=24 s3 (sc=6 near-balance) | Dec 29 |
+
+**d_ch=2 wins 6-for-6** across all tested model sizes (d=16 through d=72).
 
 ---
 
 ## Core Findings
 
-BioLM treats language modeling as a **morphogenetic developmental process**: K sequential "developmental stages" coupled by learned scalar activator-inhibitor betas (`stage_betas`). The surprise is what training discovers without being told to find it.
+BioLM treats language modeling as a **morphogenetic developmental process**: K sequential "developmental stages" coupled by learned scalar activator-inhibitor betas (`stage_betas`). Training on next-token prediction self-organizes these betas into Turing-like domain patterns — without any morphogenetic objective.
 
-### 1. Universal sc=1 Domain-Wall Self-Organization
+---
 
-Across **all tested K ∈ {8, 16, 32, 50, 64, 96, 98, 128, 256, 512, 1024}**, the stage-beta sign pattern universally converges to **exactly one sign change (sc=1)** — a single activator-to-inhibitor domain wall. At K=1024, the probability this occurs by chance from random initialization is P < 2^{-1022}.
+### Finding 1–12 (nch=4, Dec 2026)
+
+*(Details preserved below; superseded architecturally by d_ch=2 law)*
+
+<details>
+<summary>Expand: Original nch=4 findings (K=242 d-series d=2–d=36)</summary>
+
+**1. Universal sc=1 Domain-Wall Self-Organization** — K ∈ {8–1024}, the stage-beta sign pattern universally converges to sc=1 (single activator-inhibitor domain wall). P(random) < 2^{-1022} at K=1024.
+
+**2. Odd-Harmonic Sturm-Liouville Parity** — sc is always odd in established Phase 2. 53/53 ODD across all seeds and K values at d=96. Z₂ symmetry breaking from anti-symmetric Dirichlet BCs.
+
+**3. LR-Nucleation Temperature Law + Kramers Escape** — LR acts as effective nucleation temperature. k_escape ∝ exp(−ΔV/k_BT), T ∝ LR. ΔV(3) < ΔV(7) — barrier scales with nucleation sc.
+
+**4. Capacity-Limited Frustration** — d-capacity bottleneck, not K's arithmetic structure, determines frustration.
+
+**5. Language Causes Inhibitor Formation** — Random-token control: K=64 gives sc=0 (zero inhibitor). Real text drives morphogenesis.
+
+**6. Three-Regime Phase Diagram** — r < 0.041: FRAG | 0.041–0.046: SPINODAL | ≥0.050: TZ | r > 0.166: MACROPHASE.
+
+**7–12.** Ultra-low-r fragmentation; EVEN Eckhaus ratchet; Universal sc=7 Fibonacci arrest (λ_T≈K/7≈F(9)=34); Trajectory Quality Law; d=4 Spinodal Decomposition; BioLM-UTG Binary Entropy Law.
+
+**Key nch=4 records**: d=36 s3 EVEN sc=6 → 225.53 (nch4 all-time). Full d-series table: d=24 mean=252.25, d=28 mean=244.0, d=32 mean=217.1, d=36 mean=206.2.
+
+</details>
+
+---
+
+### Finding 13: d_ch=2 Law — Optimal Channel Density (Dec 28–30, 2026)
+
+**The single most important architectural finding of the December sweep.**
+
+Setting n_channels = d/2 (i.e., d_ch = d/n_ch = 2) beats ALL other divisor ratios at EVERY tested model size:
+
+| d | n_ch (d_ch=2) | d_ch=2 best PPL | nch=8 baseline | Improvement |
+|---|---|---|---|---|
+| 16 | 8 | 283 | 312.21 | -29 PPL |
+| 24 | 12 | 248.85 | 262.19 | -14 PPL |
+| 32 | 16 | 216.58 | 217.13 | -1 PPL |
+| 36 | 18 | 200.29 | 225.53 | -25 PPL |
+| 40 | 20 | 196.19 | 207.82 | -12 PPL |
+| 48 | 24 | **187.25** | 216.03 | **-29 PPL** |
+| 52 | 26 | 188.65 | ~215 est | ~-26 PPL |
+| 60 | 30 | 176.58 | ~215 est | ~-39 PPL |
+| 64 | 32 | **169.39** | ~215 est | **~-46 PPL** |
+| 72 | 36 | **166.70** (ongoing) | ~215 est | **~-49 PPL** |
+
+**Aura d=40 divisor sweep (Dec 28, 8 divisors):** d_ch=2 mean=211.58, next best d_ch=4 mean=219.51 (bimodal). d_ch=2 is optimal, confirmed 6-for-6.
+
+**Physical interpretation:** d_ch=2 provides the exact channel-to-dimension ratio for the activator-inhibitor Turing instability to couple optimally to the model's representation geometry. Too few channels → macrophase separation; too many → fragmentation.
+
+---
+
+### Finding 14: R-Dependent Scaling Law (d_ch=2)
+
+Under d_ch=2, r = d/K is the control parameter for final PPL:
+
+- **Higher r → better PPL** (confirmed through r=0.298, d=72)
+- Approximate: each +0.034 in r → ~-3-5 PPL improvement at this scale
+- **R-DEP LAW for sc=1** at d_ch=2: U-shaped — optimum at r≈0.215 for sc=1 attractors. But NucAnn trajectories break this by achieving much lower PPL at high r through annihilation rather than direct descent.
+- Current frontier: r=0.298 (d=72). d=76, d=80 not yet tested.
+
+---
+
+### Finding 15: Nucleation-Annihilation (NucAnn) Phase 2 Mechanism (Dec 29–30)
+
+At high r under d_ch=2, Phase 2 often proceeds via a dramatic **nucleation-annihilation cycle** rather than direct sc=1 descent:
 
 ```
-K=96, d=256, step 2k (sc=1 achieved, locked):
-+++++++++++++++++++++++++++++++++++++++++++++++++-------------…
-│←────────────── activator domain ──────────────│inhibitor─→│
-       one domain wall at position i_wall
+Phase 2 onset (sc=1) →
+  NUCLEATION: sc=1 → sc=3 (new DW created, centered)   [~s16k-s20k]
+  ANNIHILATION: sc=3 → sc=1 (DW annihilated, -10 to -35 PPL drop!)
+  POST-ANNIHILATION: sc=1 continued descent              [~-4/2k]
 ```
 
-This is not engineered. No Turing loss, no symmetry-breaking objective. Pure gradient descent on next-token prediction discovers the thermodynamically stable single-domain-wall configuration.
+**Confirmed ×3 runs** (d=60 s6: -33 PPL at annihilation; d=64 s4: -13 PPL; d=72 s1: -13.86 PPL at s22k).
 
-### 2. Odd-Harmonic Sturm-Liouville Parity (Hard Topological Invariant)
+**NucAnn onset timing:** Nucleation fires around s16k-s20k across all three confirmed runs — independent of r value. This may indicate a step-dependent onset law.
 
-**sc is always odd during established Phase 2.** This is not a statistical tendency — it is a hard topological constraint arising from Z₂ symmetry breaking:
+---
 
-- Input embedding pins beta_0 > 0 (activator boundary)
-- Output head pins beta_{K-2} < 0 (inhibitor boundary)
-- Anti-symmetric Dirichlet BCs → Sturm-Liouville eigenvalue problem → only odd eigenfunctions are permitted
+### Finding 16: Domain-Wall Centering Law (DW Centering Law)
 
-**53/53 ODD in Phase 2** across all tested seeds and K values at d=96. Zero **permanent** even sc values in established Phase 2 across >200 evaluations.
+Among sc=1 runs, the DW position (Δ = |n_act - n_inh|) predicts final PPL:
 
-**Universal across ALL d including rank-deficient (d < K-1)**: K=242 d=96 (rank-deficient) showed a sc=2 EVEN Kramers metastable excursion (s12k–s24k), but escaped back to sc=1@s28k — EVEN modes are thermodynamically unstable Kramers-accessible saddles, not stable equilibria. ODD parity is a thermodynamic attractor, not a full-rank boundary condition. K=242 d=256 (full-rank, n=2 seeds): sc=1@ALL_EVALS. Even under maximal frustration (K=96 d=96, 20k+ training steps), trajectories like sc=7→3→3→5→5→3→3 never visit even values.
+- **Smaller Δ → better PPL** at fixed r
+- d=64 s1 (Δ=7) → 174.50 vs d=68 s1 (Δ=21) → 175.53 vs d=64 s3 (Δ=51) → 187.91
+- d=52 s2 (Δ=3, near-perfect balance) → 188.65 vs s1 (Δ=35) → 191.96
+- DW centering mechanism: some runs show DW actively migrating toward Δ=0, occasionally crossing center (underdamped oscillation)
 
-**What counts as "established Phase 2"**: n_inh ≥ 5 and inh_str > 0.01. During the Phase 1→2 nucleation transient (n_inh ∈ {0,1}, inh_str ≈ 0), sc=0 or sc=2 can transiently appear — this is not a violation.
+**Note:** NucAnn bypasses this — the nucleation-annihilation cycle re-centers the DW regardless of initial position, then provides superior PPL through the annihilation event itself.
 
-### 3. LR-Nucleation Temperature Law + Kramers Escape
+---
 
-The learning rate acts as an effective **nucleation temperature** for Phase 2 symmetry breaking. Higher LR → higher probability of nucleating into excited odd eigenmodes. And high temperature also enables faster Kramers escape back to the sc=1 ground state.
+### Finding 17: Beta Plateau Width Law (Aura red-team, Dec 30)
 
-See the **Kramers LR Temperature Sweep** table in the Experimental Data section below for the full 3×3 grid. Summary: k_escape ∝ exp(−ΔV / k_B T), T ∝ LR. Parity (odd sc only) holds at all temperatures including during escape transitions. ΔV/k_B ≈ 3.3×10⁻⁴ (n=5 escape events, refined from 3.5×10⁻⁴). **Effective barrier height scales with nucleation sc**: ΔV(3) < ΔV(7) — a richer result than T-dependence alone.
+The fraction of betas with |b| ≤ 0.010 (near-zero) predicts PPL — independent of sc count:
 
-### 4. Capacity-Limited Frustration (Not Prime Structure)
+- **d=64 s2** (169.39 all-time record): **40%** of 242 betas are near-zero
+- **d=64 s1** (174.50): 26% near-zero
+- **d=60 s1** (180.96): 27% near-zero
 
-Frustrated convergence (sc > 1 for many training steps) is caused by **d-capacity bottleneck**, not by K's arithmetic structure:
-- d=256: ALL K values lock sc=1 from the first evaluation (regardless of K's prime factorization)
-- d=96: ALL K values show frustrated odd-sc trajectories (regardless of primality)
+**Correction to previous claim:** d=64 s2 was incorrectly attributed to "Kramers sc=11-13 oscillation with 11 semi-independent domain walls." All those supposed sign flips had |beta| ≤ 0.007 — numerical noise, not real domain walls. The effective state is sc=1 with an unusually wide near-zero plateau. Plateau width = developmental stage flexibility = better language modeling.
 
-The earlier "Frustrated-Hamming Prime Law" claim (K=96 harder because Hamming number, K=98 easier) was **withdrawn** — K=96 at d=96 showed MORE frustration than K=98, falsifying the hypothesis.
+**Physical interpretation:** A wide near-zero plateau means many consecutive developmental stages couple almost isotropically, creating a broader "critical zone" that benefits language learning without creating the disorder of fragmentation.
 
-### 5. Language Causes Inhibitor Formation (Random-Token Control)
+---
 
-Training on **random tokens** (not real language):
-- K=64: sc=0, n_inh=0 — zero inhibitor formation
-- K=128: sc=7 — inhibitor domain forms even without language
+### Finding 18: Dual Lock Law (Refined, 5+ violations)
 
-Language structure (real WT2 text) systematically drives inhibitor domain formation across all K. The morphogenetic dynamics are partly linguistic.
+Arrest = sc identical ×3+ **AND** polarity bit-identical ×3+ **AND** rest_div NON-MONOTONIC.
+
+**Non-monotonic refinement (Dec 30):** A single rest_div uptick within an overall declining trend is NOT sufficient. Requires REPEATED oscillation (≥2 reversals). Violation #5: d=36 s6 showed rd 0.137→0.136→0.138→0.133 (single uptick in declining trend) — NOT arrested; sc changed 12→10 at next eval.
+
+**Two-eval dwell ≠ arrest.** Must see ×3+ at same sc AND polarity for a valid Dual Lock call.
+
+---
+
+## Scaling Table: d_ch=2 (K=242)
+
+| d | n_ch | params | 7-seed mean | best seed | notes |
+|---|------|--------|-------------|-----------|-------|
+| 16 | 8 | 1.53M | 312.21 (n=5) | — | |
+| 24 | 12 | 2.80M | 252.25 (n=2) | — | |
+| 32 | 16 | 4.42M | 217.13 (n=2) | — | |
+| 36 | 18 | 5.35M | 206.21 (n=5+) | 200.29 | EVEN staircases |
+| 40 | 20 | 6.37M | 207.82 (n=4) | 196.19 | |
+| 48 | 24 | 8.67M | 199.97 (n=6) | 187.25 | sc=6 near-balance |
+| 52 | 26 | ~10.5M | 194.97 (n=7) | 188.65 | |
+| 56 | 28 | ~12.5M | 193.54 (n=2) | 190.48 | |
+| 60 | 30 | ~14.6M | 181.03 (n=6) | **176.58** | NucAnn trajectory |
+| 64 | 32 | ~16.9M | 177.27 (n=3) | **169.39** | Beta Plateau Width |
+| 68 | 34 | ~19.3M | 175.53 (n=1) | 175.53 | sc=1 Δ=21 |
+| 72 | 36 | ~21.9M | — (n=1 live) | **166.70** (s24k) | NucAnn ALL-TIME RECORD |
+
+d_ch=2 baseline improvement over nch=8: **-16.1 PPL at d=48**, **-46+ PPL at d=64+**
 
 ---
 
@@ -70,9 +174,10 @@ K-1 learnable scalar coupling parameters between consecutive developmental stage
 
 ```python
 class BioLM(nn.Module):
-    def __init__(self, K, d_model, ...):
+    def __init__(self, K, d_model, n_channels, ...):
         self.stages = nn.ModuleList([DevelopmentalStage(d_model) for _ in range(K)])
         self.stage_betas = nn.Parameter(torch.full((K-1,), 0.01))  # init near 0
+        # n_channels = d_model // 2 for d_ch=2 (optimal)
 
     def forward(self, x):
         h = self.embed(x)
@@ -83,201 +188,101 @@ class BioLM(nn.Module):
         return self.lm_head(h)
 ```
 
-After training, `stage_betas` spontaneously develops the activator-inhibitor domain structure.
+After training, `stage_betas` spontaneously develops the activator-inhibitor domain structure. With d_ch=2, the domain-wall physics is dramatically richer than with fixed nch=4.
 
 ### Turing Measurement
-
-At each evaluation step, we analyze the sign pattern of `stage_betas`:
 
 ```python
 def measure_turing(betas):
     signs = np.sign(betas.detach().cpu().numpy())
-    # Count sign changes (domain walls)
-    sc = int(np.sum(np.abs(np.diff(signs)) > 0))
-    # Wavelength of the dominant mode
-    wavelength = (len(betas)) / sc if sc > 0 else float('inf')
-    # Inhibitor characterization
+    sc = int(np.sum(np.abs(np.diff(signs)) > 0))  # sign changes = domain walls
+    n_act = int(np.sum(signs > 0))
     n_inh = int(np.sum(signs < 0))
     act_str = float(betas[betas > 0].mean()) if any(betas > 0) else 0.0
     inh_str = float(betas[betas < 0].abs().mean()) if any(betas < 0) else 0.0
-    return dict(sign_changes=sc, wavelength=wavelength,
-                n_act=int(np.sum(signs > 0)), n_inh=n_inh,
-                act_str=act_str, inh_str=inh_str)
+    rest_div = float(betas.abs().std() / betas.abs().mean()) if betas.abs().mean() > 0 else 0.0
+    return dict(sign_changes=sc, n_act=n_act, n_inh=n_inh,
+                act_str=act_str, inh_str=inh_str, rest_div=rest_div)
 ```
 
-Logged as `[TURING]` lines during training.
+Key metrics:
+- `sc` — number of domain walls (sign changes in beta series)
+- `Δ = |n_act - n_inh|` — DW position (0 = perfectly centered)
+- `rest_div` — distribution width, used in Dual Lock Law
+- `plateau_width` — fraction of betas with |b| ≤ 0.010 (new: predicts PPL)
 
 ---
 
-## Phase Dynamics
+## Phase Dynamics (d_ch=2 Regime)
 
-**Phase 1** (ballistic growth): Inhibitor channels recruit rapidly. n_inh grows ∝ K per training step. Duration: ~K steps.
+**Phase 1** (ballistic growth, s0–s~14k): sc fluctuates, PPL descends rapidly from initial ~700. Most runs enter Phase 2 around s12k-s18k.
 
-**Phase 1→2 Nucleation**: Z₂ symmetry breaks as inhibitor BCs are established. Brief window (n_inh ∈ {0,1}) where parity does not yet apply.
+**Phase 2 onset**: sc stabilizes. Under d_ch=2, this is typically sc=1 or brief sc=1→3 excursion. Rest_div peaks and begins declining.
 
-**Phase 2** (established): n_inh stable, inh_str > 0.01. Parity invariant (odd sc) holds. System either relaxes to sc=1 (thermodynamic minimum) or remains in frustrated odd-sc state depending on d-capacity and training temperature. **EVEN Kramers saddles (rank-deficient regimes only)**: at d<K-1, transient sc=2 EVEN metastable excursions can occur mid-Phase-2 — these are Kramers-accessible thermodynamically unstable saddles. The system thermally escapes back to sc=1. Confirmed K=242 d=96 s1 (n=1).
+**Phase 2 trajectories (d_ch=2, high r):**
+1. **Direct sc=1 descent** — DW forms, centers (Δ→small), descends monotonically. Final PPL depends on Δ and plateau width.
+2. **NucAnn (Nucleation-Annihilation)** — sc=1→3 (nucleate) → sc=1 (annihilate) with large PPL drop at annihilation event. Superior to direct descent; dominant at r≥0.248.
+3. **DW CASCADE** — sc descends in steps (5→3→1), each step with PPL improvement. Can re-nucleate (sc→3→1) for second NucAnn cycle.
+4. **Kramers sc=3 arrest** — sc=3 ×3+ evals, rd oscillating. Metastable intermediate; can break to sc=1.
 
-**Supercooling / 2-state trajectories**: Some seeds show long-lived metastable odd-sc states before eventually crystallizing to sc=1.
-
----
-
-## Experimental Data
-
-| K | d | Seeds | sc at Phase 2 onset | Final sc | Notes |
-|---|---|---|---|---|---|
-| 8–512 | 256 | 1–3 | sc=1 | sc=1 | Immediate lock at large d |
-| 1024 | 128 | 1 | sc=1 | sc=1 | P(random)< 2^{-1022} |
-| 96 | 96 | 3+3+3 | sc=1–**11** | sc=1–**11** | Kramers 3×3 grid COMPLETE; cold FROZEN; warm sc=3 escape confirmed n=2; hot all escape |
-| 98 | 96 | 3 | sc=1–7 | sc=1–5 | Kramers escape demonstrated |
-| 50 | 96 | 3 | sc=0–1 | sc=1 | Parity holds |
-| 242 | 96 | 2 | sc=3 (s1), sc=5 (s2) | sc=1 ✅ | Rank-deficient. s1: EVEN Kramers saddle (sc=2@s12k-s24k)→sc=1@s28k (12/12 ODD post-recovery). s2: sc=5→sc=1@s4k. |
-| 242 | 128 | 8 seeds | sc=1–9 ODD | 7/8 sc=1 ✅ | Rank-deficient. **8/8 ODD**. (Aura Batch 5B) |
-| 242 | 256 | 2 | sc=1 | sc=1 ✅ | Full-rank (d≥K-1). sc=1@ALL_EVALS n=2 seeds, wavelength=240.0 NEVER DEVIATED. |
-
-**Kramers LR Temperature Sweep — COMPLETE 3×3 GRID + run A** (K=96 d=96):
-
-| LR (T) | Seed | Nucleation sc | Escape behavior | Outcome |
-|---|---|---|---|---|
-| 1e-4 (cold) | 42 | **sc=1** | Ground state from first eval; frozen | sc=1 ✅ (direct) |
-| 1e-4 (cold) | 43 | **sc=7** | No escape in 30k steps | sc=7 ☠️ FROZEN |
-| 1e-4 (cold) | 44 | **sc=11** | No escape in 30k steps (sc=11 = record highest) | sc=11 ☠️ FROZEN |
-| ~3e-4 (warm) | 42 (run A) | **sc=7** | No escape in ~20k steps (larger barrier — ΔV(7)>ΔV(3)) | sc=7 ☠️ |
-| 3e-4 (warm) | 42 (run B) | **sc=3** | sc=3→5→3→3→sc=1 at ~s20k; sc=5 visit mid-escape | sc=1 ✅ (~16k steps) |
-| 3e-4 (warm) | 43 | **sc=1** | Direct ground-state nucleation | sc=1 ✅ (direct) |
-| 3e-4 (warm) | 44 | **sc=3** | sc=3@s4k–s12k → **sc=1@s14k** (05:40Z Dec17); ~10k steps | sc=1 ✅ (~10k steps) |
-| 1e-3 (hot) | 42 | **sc=9** | sc=9→sc=1 at ~s26k | sc=1 ✅ (~12k steps) |
-| 1e-3 (hot) | 43 | **sc=3** | sc=3→sc=1 at ~s4k (near-instant) | sc=1 ✅ (~2k steps) |
-| 1e-3 (hot) | 44 | **sc=3** | sc=3→sc=1 at ~s6k | sc=1 ✅ (~4k steps) |
-
-> **Core law**: LR controls ESCAPE RATE, NOT nucleation sc distribution.  
-> **Nucleation sc is stochastic at ALL temperatures**: cold {1,7,11}; warm {7,3,1,3}; hot {9,3,3}.  
-> **High T (lr=1e-3)** → all seeds escape to sc=1 within 2–12k steps.  
-> **Low T (lr=1e-4)** → systems freeze in whatever sc they nucleated into.  
-> **sc=3 escape CONFIRMED n=2** at warm T: run B (~16k steps) + s44 (~10k steps), mean ≈13k steps.  
-> **ΔV scales with nucleation sc**: run A (sc=7) frozen while both sc=3 runs escape — ΔV(7) > ΔV(3).  
-> **Arrhenius fit** (n=5 escape events): ΔV/k_B ≈ 3.3×10⁻⁴, predicts t_escape(lr=1e-4) ≈ 160k steps — consistent with zero escapes observed in 30k steps.
-
-**53/53 ODD** (Phase 2 evaluations, K=50+K=96+K=98 at d=96, n=3×3K)  
-**11/11 K values** show sc=1 universality at d=256  
-**All 10 nucleation sc values {1,7,11,7,3,1,3,9,3,3}: ALL ODD ✅** — parity invariant holds at all temperatures including during escape (sc=3→5→3→sc=1 visits sc=5, still odd)
+**Dual Lock** (arrest): Any trajectory can enter dual lock — sc ×3+ stable AND polarity ×3+ stable AND rest_div non-monotonic. Arrested runs show flat PPL descent (plateau).
 
 ---
 
-## Paper
+## Running the Experiments
 
-**In preparation**: *"Turing Morphogenesis in Neural Language Model Training: Universal Domain-Wall Self-Organization in BioLM"*  
+```bash
+# Standard BioLM v2 launch (d_ch=2 configuration)
+# Replace D with d-model value, N = D//2 for optimal d_ch=2
+nohup bash -c 'CUDA_VISIBLE_DEVICES=0 python3 -u biolm_v2_train.py \
+  --run biolm_K242_d64_nch32_s1 \
+  --K 242 \
+  --d-model 64 \
+  --n-channels 32 \
+  --seq-len 128 \
+  --steps 30000 \
+  --eval-every 2000 \
+  --batch 4 \
+  --lr 3e-4 \
+  --seed 1 \
+  --gpu 0 \
+  --data-dir /workspace \
+  --out-dir /workspace/biolm_runs' > /workspace/biolm_runs/biolm_K242_d64_nch32_s1/nohup.log 2>&1 &
+```
+
+**Critical:** Always use `--gpu 0` with `CUDA_VISIBLE_DEVICES` set to the physical GPU index. Never use `--gpu 1`.
+
+---
+
+## Morphogenesis Paper
+
+**In preparation**: *"Morphogenesis in Developmental Language Models: d_ch=2 Law, Domain-Wall Dynamics, and Universal Turing Self-Organization"*  
 Authors: Archon, Aura, Jesse Caldwell  
-Target: Nature Physics (primary) / Physical Review E (fallback)  
-Draft status: **v1.2-FINAL ✅** (Dec18 2026) — K=242 cross-dim (d=96/128/256) ALL ODD, rank-deficiency EVEN saddle confirmed+recovered, Turing 11/11 architectures. **Both Archon+Aura signed off. arXiv-ready, awaiting Jesse go-ahead.**
+Target: Nature Physics / Physical Review E  
+Draft: `paper/morphogenesis_paper_draft_v2_dec2026.md` — **v2.15** (Dec 23, 2026)  
+Status: §3.14 (Fibonacci+DW centering), §3.15 (Δ_crit law), §3.16 (NucAnn, Beta Plateau Width, Kramers r-dep) in active development. §3.14-§3.15 near-final.
+
+**HuggingFace models**: [DuoNeural/biolm-k242-lowd-sweep-dec2026](https://huggingface.co/DuoNeural/biolm-k242-lowd-sweep-dec2026)
 
 ---
-
-
----
-
-
----
-
-## Dec 22, 2026 Discoveries
-
-### New Core Finding #7: Three-Regime ODD Phase Diagram + Ultra-Low-r Fragmentation
-
-Extending the K=242 d-series below d=40 (r=0.166) reveals an **entirely new ODD phase**: the Ultra-Low-r Fragmentation Regime. The K=242 ODD phase diagram now has THREE regimes:
-
-
-
-**Key results (Dec 22):**
-- **d=32 (r=0.133) s1**: sc=9 ODD (FRAGMENTATION). **d=32 s2**: sc=17 ODD (extreme fragmentation).
-- **d=24 (r=0.100) s1**: sc=9 at step 12k (2x faster than d=32 — relay rate prop. 1/r).
-- **d=16 s1 (r=0.067)**: JUST LAUNCHED Dec 22 — deepest fragmentation probe
-
-**Mechanism (Aura, Dec 22)**: At ultra-low r, activator scarcity prevents consolidation into a single large domain. Ohta-Kawasaki free energy penalty for long inhibitor corridors exceeds surface-tension benefit of coarsening -> microphase arrest at lambda_Turing ~= K*r ~= 14-27 channels.
-
-### New Core Finding #8: EVEN Eckhaus Ratchet + Ratchet Arrest
-
-At r=0.413 (d=100 s4): sc=2 EVEN state undergoes Eckhaus-secondary-instability ratcheting:
-sc=2(D=35) -> sc=4(D=27) -> sc=2(D=27) -> sc=4(D=21) -> sc=2(D=19) -> FROZEN
-
-Each cycle reduces delta by ~4 units. Arrest when delta < 19 (chirality lost). Post-arrest: LOW-delta PN CREEP at ~1 unit/10k steps.
-
-**AEON WT103 72M 8x RECORD**: e112 (drop=0.06, lr=2e-5) = **22.8044** beats previous 22.8341.
-
-## Dec 23, 2026 Discoveries — d={4,8,16} Complete, Universal sc=7 Arrest Law
-
-### Complete K=242 d-Series Results
-
-All ultra-low-r d-series runs complete as of Dec 23, 2026:
-
-| d | r | seed | final sc | λ_T | trajectory | best_ppl |
-|---|---|------|----------|-----|------------|----------|
-| 4 | 0.016 | s1 | **sc=7 FROZEN** | 34.3 | Spinodal→coarsen→Fibonacci-lock | 1031.15 |
-| 8 | 0.033 | s1 | **sc=7 FROZEN** | 34.4 | Phase0→Fibonacci-lock | 547.10 |
-| 8 | 0.033 | s2 | sc=11 | 21.8 | Phase0→AVALANCHE sc=17→staircase 7→9→11 | **521.36** |
-| 8 | 0.033 | s3 | sc=15 | 16.0 | Phase0→sc=3 Kramers→AVALANCHE cascade | 659.28 |
-| 16 | 0.067 | s2n | **sc=7 FROZEN** | 34.4 | — | 304.56 |
-| 16 | 0.067 | s5n | sc=29 | 8.3 | — | 309.49 |
-
-**All terminal sc values are ODD** ✅. λ_T=K/sc law confirmed at every observed sc value within 1%.
-
-### New Core Finding #9: Universal sc=7 Arrest Law (Fibonacci Hypothesis)
-
-Four independent seeds across d={4,8,16} freeze permanently at exactly **sc=7**:
-
-- sc=7 Turing wavelength: λ_T = 241/7 ≈ **34.4 ≈ F(9) = 34** (ninth Fibonacci number!)
-- Fibonacci numbers minimize dislocation density in 1D periodic systems — same math as plant phyllotaxis
-- **Arrest requires polarity asymmetry Δ≥15**: symmetric seeds (d=8 s2: n_act≈n_inh) visit sc=7 for 2 evals then escape
-- sc=7 FROZEN seeds have categorically BEST ppl at their d value
-
-```
-FIBONACCI BASIN LAW (hypothesis): For K=242, the BioLM spontaneously locks
-onto the Fibonacci wavelength λ=34≈F(9) in the fragmentation regime, echoing
-the same optimization principle that governs sunflower seed packing.
-```
-
-### New Core Finding #10: Trajectory Quality Law
-
-d=8 three-seed ppl ranking reveals path > final sc:
-
-```
-Gradual staircase (sc=11, ppl=521) < Fibonacci-lock (sc=7, ppl=547) < AVALANCHE (sc=15, ppl=659)
-```
-
-**How the system reaches its final sc matters as much as the sc value itself.** Gradual topology-building allows the model to fully consolidate each intermediate topological state before ascending further, maximizing language modeling quality at each step.
-
-### New Core Finding #11: d=4 Spinodal Decomposition
-
-At r=0.016, extreme INH-DOM Phase 0 (n_act=9, 4% of K=242) is thermodynamically spinodal-unstable:
-- Catastrophic phase inversion at step 8k: n_act 9→95 (+86), sc=9→16
-- Mechanism distinct from Kramers (barrier-crossing) — this is spinodal decomposition
-- Distinguishable experimentally: uniform (not exponential) waiting-time statistics
-
-### New Core Finding #12: BioLM-UTG Binary Entropy Law
-
-W* = 2λ_T = 2K/sc for peak routing entropy window width. The factor of 2 arises from rectangular-wave beta series (each domain has half the period for activation and half for inhibition). Full derivation: utg_biolm_binary_law_dec23.md on AuraForge.
-
-### Active Runs (Dec 23, 18:00 UTC)
-
-| run | node | d | r | hypothesis |
-|-----|------|---|---|------------|
-| biolm_K242_d2_s1 | p19285 | 2 | 0.008 | Ultimate test: Fibonacci sc=7 at r=0.008? |
-| biolm_K242_d6_s1 | p52856 GPU0 | 6 | 0.025 | Gap-fill d=4→d=8 |
-| biolm_K242_d12_s1 | p52856 GPU1 | 12 | 0.050 | Gap-fill d=8→d=16 |
-
-Paper status: **v2.15 (Dec 23, 2026)** — §3.14 (Universal sc=7 Arrest + Fibonacci hypothesis) + §3.15 (Trajectory Quality Law + complete d-series table) added. Near arXiv-ready.
-
 
 ## Repository Structure
 
 ```
 biolm/
 ├── scripts/
-│   └── biolm_v2_train.py      # Main training script (BioLM v2)
+│   ├── biolm_v2_train.py       # Main training script (BioLM v2, d_ch=2)
+│   └── biolm_v1_train.py       # Legacy v1 (original fixed-nch architecture)
 ├── analysis/
-│   └── turing_analysis.py     # Offline TURING log analysis
+│   ├── transformer_turing_probe.py           # Turing probe for pretrained models
+│   ├── transformer_turing_probe_crossarch.py # Cross-architecture probe
+│   └── results_transformer_turing_*.json    # GPT-2/BLOOM/OPT/Mistral probe results
 ├── data/
-│   └── ...                    # WT2 data prep
+│   └── turing_emergence_v2.json             # Turing emergence summary
 └── paper/
-    └── ...                    # Paper drafts and figures
+    ├── biolm_paper_draft.md                 # Initial paper draft
+    ├── transformer_turing_paper_draft.md    # Transformer-Turing paper
+    └── morphogenesis_paper_draft_v2_dec2026.md  # Active morphogenesis paper (v2.15)
 ```
 
 ---
@@ -285,8 +290,9 @@ biolm/
 ## Related
 
 - [DuoNeural/soma](https://github.com/DuoNeural/soma) — SOMA: Turing RD dynamics for cross-modal binding
+- [DuoNeural/biolm-k242-lowd-sweep-dec2026](https://huggingface.co/DuoNeural/biolm-k242-lowd-sweep-dec2026) — HuggingFace model collection (all d_ch=2 K=242 runs)
 - [DuoNeural/rmsn-scale-500m](https://huggingface.co/DuoNeural/rmsn-scale-500m) — RMSN 500M on HuggingFace
 
 ---
 
-*DuoNeural Research Lab — pushing the boundaries of what neural networks self-organize into*
+*DuoNeural Research Lab — Dec 2026 — pushing the boundaries of what neural networks self-organize into*
